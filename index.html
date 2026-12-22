@@ -241,11 +241,18 @@
       justify-content: center;
       gap: 6px;
       transition: background 0.15s, opacity 0.15s;
+      white-space: nowrap;
     }
 
     .btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 7px;
     }
 
     .btn-primary {
@@ -272,7 +279,7 @@
     .status-msg {
       min-height: 18px;
       font-size: 12px;
-      margin: 8px 0 10px;
+      margin: 6px 0 10px;
       color: #fca5a5;
       line-height: 1.4;
     }
@@ -349,6 +356,33 @@
       overflow: hidden;
       text-overflow: ellipsis;
       margin-top: 1px;
+    }
+
+    .me-id-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .id-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: 6px;
+      padding: 1px 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.5;
+    }
+
+    .id-chip:hover {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.5);
     }
 
     .icon-row {
@@ -451,6 +485,13 @@
       text-transform: uppercase;
     }
 
+    .avatar.sm {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      font-size: 12px;
+    }
+
     .avatar.group {
       background: #2e2444;
       color: #c4b5fd;
@@ -492,11 +533,15 @@
       margin-top: 2px;
     }
 
+    .quick-search-wrap {
+      padding: 8px 6px 4px;
+    }
+
     .empty-note {
       text-align: center;
       color: var(--muted);
       font-size: 13px;
-      padding: 28px 16px;
+      padding: 24px 16px;
       line-height: 1.6;
     }
 
@@ -780,7 +825,7 @@
 
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--panel);
@@ -799,14 +844,110 @@
 
     .modal-head h3 { font-size: 16px; font-weight: 600; }
 
+    .my-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .my-code-box .label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .my-code-box .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #93c5fd;
+      margin-top: 2px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .search-row .input {
+      flex: 1;
+      min-width: 0;
+    }
+
     .check-list {
-      max-height: 160px;
+      max-height: 180px;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 9px;
       background: var(--bg);
       padding: 6px;
       margin-bottom: 12px;
+    }
+
+    .result-list {
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 4px;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      border-bottom: 1px solid rgba(43, 52, 65, 0.55);
+    }
+
+    .result-row:last-child { border-bottom: 0; }
+    .result-row:hover { background: var(--panel-2); }
+
+    .result-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .result-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #93c5fd;
+    }
+
+    .empty-inline {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 12px;
+      line-height: 1.5;
     }
 
     .check-row {
@@ -831,7 +972,7 @@
     }
 
     .member-row:last-child { border-bottom: 0; }
-    .member-row small { color: var(--muted); }
+    .member-row small { color: var(--muted); display: block; }
 
     .checkbox-line {
       display: flex;
@@ -1013,6 +1154,12 @@
             <span id="mode-pill" class="pill local">Local</span>
           </div>
           <div id="me-email" class="email">-</div>
+          <div class="me-id-row">
+            <button id="btn-copy-my-id" class="id-chip" type="button" title="แตะเพื่อคัดลอกรหัส ID ของคุณ">
+              <span id="me-code">ID: -</span>
+              <span aria-hidden="true">⧉</span>
+            </button>
+          </div>
         </div>
         <div class="icon-row">
           <button id="btn-settings" class="icon-btn" title="ตั้งค่า">
@@ -1033,7 +1180,7 @@
       </div>
 
       <div class="sidebar-search">
-        <input id="room-search" class="input" type="text" placeholder="ค้นหาแชตหรือเพื่อน..." />
+        <input id="room-search" class="input" type="text" placeholder="ค้นหาชื่อแชต, เพื่อน, ID หรืออีเมล..." />
       </div>
 
       <div class="sidebar-tabs">
@@ -1089,18 +1236,33 @@
 
   <!-- ================= 4. MODALS ================= -->
   <div id="modal-backdrop" class="hidden">
-    <!-- Add Friend -->
+    <!-- Add Friend (Search by Name / ID / Email) -->
     <div id="modal-friend" class="modal hidden">
       <div class="modal-head">
-        <h3>เพิ่มเพื่อนด้วยอีเมล</h3>
+        <h3>เพิ่มเพื่อน</h3>
         <button class="icon-btn modal-close" type="button">✕</button>
       </div>
-      <div class="field">
-        <label for="friend-email-input">อีเมลที่อีกฝ่ายลงทะเบียนไว้</label>
-        <input id="friend-email-input" class="input" type="email" placeholder="friend@example.com" />
+
+      <div class="my-code-box">
+        <div>
+          <div class="label">รหัส ID ของคุณ (ส่งให้เพื่อนค้นหาได้)</div>
+          <div id="my-friend-code-display" class="code">-</div>
+        </div>
+        <button id="btn-copy-my-id-modal" class="btn btn-ghost btn-sm" type="button">คัดลอก ID</button>
       </div>
+
+      <div class="field">
+        <label for="friend-query-input">ค้นหาด้วยชื่อ, รหัส ID, UID หรืออีเมล</label>
+        <div class="search-row">
+          <input id="friend-query-input" class="input" type="text" placeholder="เช่น Alex หรือ K9P4-M2X7 หรืออีเมล" autocomplete="off" />
+          <button id="btn-friend-search" class="btn btn-primary" type="button">ค้นหา</button>
+        </div>
+      </div>
+
       <div id="friend-status" class="status-msg"></div>
-      <button id="btn-friend-submit" class="btn btn-primary btn-full" type="button">เพิ่มเพื่อนและเปิดแชต</button>
+      <div id="friend-search-results" class="result-list">
+        <div class="empty-inline">พิมพ์ชื่อที่แสดง, รหัส ID 8 หลัก, UID หรืออีเมล<br/>เพื่อค้นหาและกดเพิ่มเพื่อน</div>
+      </div>
     </div>
 
     <!-- Create Group -->
@@ -1114,12 +1276,13 @@
         <input id="group-name-input" class="input" type="text" placeholder="เช่น ห้องนัดคุย" maxlength="50" />
       </div>
       <div class="field">
-        <label>เลือกจากรายชื่อเพื่อน</label>
+        <label for="group-friend-filter">เลือกจากรายชื่อเพื่อน</label>
+        <input id="group-friend-filter" class="input" type="text" placeholder="กรองชื่อเพื่อน, ID หรืออีเมล..." style="margin-bottom:6px;padding:7px 10px;font-size:13px;" />
         <div id="group-friends-pick" class="check-list"></div>
       </div>
       <div class="field">
-        <label for="group-extra-emails">หรือเพิ่มอีเมลอื่น (คั่นด้วยจุลภาค ,)</label>
-        <input id="group-extra-emails" class="input" type="text" placeholder="a@mail.com, b@mail.com" />
+        <label for="group-extra-queries">หรือเพิ่มคนอื่นด้วยชื่อ, รหัส ID หรืออีเมล (คั่นด้วย ,)</label>
+        <input id="group-extra-queries" class="input" type="text" placeholder="Alex, K9P4-M2X7, a@mail.com" />
       </div>
       <div id="group-status" class="status-msg"></div>
       <button id="btn-group-submit" class="btn btn-primary btn-full" type="button">สร้างกลุ่ม</button>
@@ -1137,19 +1300,29 @@
       <div id="info-invite-wrap">
         <hr class="divider" />
         <div class="field">
-          <label for="info-invite-email">เชิญสมาชิกเพิ่มด้วยอีเมล</label>
-          <input id="info-invite-email" class="input" type="email" placeholder="member@example.com" />
+          <label for="info-invite-input">เชิญสมาชิกเพิ่มด้วยชื่อ, รหัส ID หรืออีเมล</label>
+          <div class="search-row">
+            <input id="info-invite-input" class="input" type="text" placeholder="พิมพ์ชื่อ, ID หรืออีเมล..." autocomplete="off" />
+            <button id="btn-invite-search" class="btn btn-primary" type="button">ค้นหา</button>
+          </div>
         </div>
         <div id="info-status" class="status-msg"></div>
-        <button id="btn-invite-submit" class="btn btn-primary btn-full" type="button">เชิญเข้ากลุ่ม</button>
+        <div id="info-invite-results" class="result-list" style="max-height:170px;">
+          <div class="empty-inline">ค้นหาผู้ใช้เพื่อกดเชิญเข้ากลุ่ม</div>
+        </div>
       </div>
     </div>
 
     <!-- Settings -->
     <div id="modal-settings" class="modal hidden">
       <div class="modal-head">
-        <h3>ตั้งค่าหน้าพราง & แจ้งเตือนอีเมล</h3>
+        <h3>ตั้งค่าโปรไฟล์, หน้าพราง & แจ้งเตือนอีเมล</h3>
         <button class="icon-btn modal-close" type="button">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="set-display-name">ชื่อที่แสดง (ใช้ให้เพื่อนค้นหาเจอ)</label>
+        <input id="set-display-name" class="input" type="text" placeholder="เช่น Alex" maxlength="40" />
       </div>
 
       <div class="field">
@@ -1252,6 +1425,7 @@
       query,
       where,
       orderBy,
+      limit,
       limitToLast,
       endBefore,
       onSnapshot,
@@ -1300,6 +1474,7 @@
     const MAX_FILE_RAW_BYTES = 450 * 1024;
     const PAGE_SIZE = 50;
     const MEDIA_TTL_MS = 30 * 24 * 60 * 60 * 1000; // ลบรูป/ไฟล์อัตโนมัติเมื่อครบ 30 วัน
+    const FRIEND_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     const isCloud = Boolean(
       FIREBASE_CONFIG.apiKey &&
@@ -1324,6 +1499,7 @@
       unlocked: false,
       authTab: "login",
       sidebarTab: "chats",
+      pendingRegName: "",
       user: null,
       rooms: [],
       activeRoomId: null,
@@ -1337,13 +1513,18 @@
       localVisibleCount: PAGE_SIZE,
       pendingAttachment: null,
       lastNotified: {},
+      friendSearchResults: [],
+      inviteSearchResults: [],
+      friendSearchToken: 0,
+      inviteSearchToken: 0,
+      groupSelectedUids: new Set(),
       unsubUser: null,
       unsubRooms: null,
       unsubMessages: null
     };
 
     /* ==============================================================
-       DOM HELPERS
+       DOM & FORMAT HELPERS
        ============================================================== */
     const $ = (id) => document.getElementById(id);
 
@@ -1400,6 +1581,68 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
+    function generateFriendCode() {
+      const arr = new Uint8Array(8);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < arr.length; i++) {
+          arr[i] = Math.floor(Math.random() * 256);
+        }
+      }
+      let out = "";
+      for (let i = 0; i < 8; i++) {
+        out += FRIEND_CODE_CHARS[arr[i] % FRIEND_CODE_CHARS.length];
+      }
+      return out;
+    }
+
+    function normalizeFriendCode(input) {
+      return String(input || "")
+        .trim()
+        .toUpperCase()
+        .replace(/[\s\-#]/g, "");
+    }
+
+    function formatFriendCode(code) {
+      const clean = normalizeFriendCode(code);
+      if (!clean) return "-";
+      if (clean.length === 8) return `${clean.slice(0, 4)}-${clean.slice(4)}`;
+      return clean;
+    }
+
+    function mapUserDoc(d) {
+      const email = String(d.emailLower || d.email || "").toLowerCase();
+      const displayName = d.displayName || nameFromEmail(email);
+      return {
+        uid: d.uid,
+        email,
+        displayName,
+        friendCode: d.friendCode ? normalizeFriendCode(d.friendCode) : ""
+      };
+    }
+
+    async function copyText(text, successMsg) {
+      if (!text || text === "-") return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast(successMsg || `คัดลอก ${text} แล้ว`);
+      } catch {
+        showToast("คัดลอกไม่สำเร็จ");
+      }
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = $("toast");
@@ -1436,6 +1679,22 @@
       } catch {
         return { users: [], rooms: [], messages: {} };
       }
+    }
+
+    function ensureLocalUsersMetadata(ldb) {
+      let changed = false;
+      for (const u of ldb.users) {
+        if (!u.friendCode) {
+          u.friendCode = generateFriendCode();
+          changed = true;
+        }
+        const expectedLower = String(u.displayName || nameFromEmail(u.emailLower)).trim().toLowerCase();
+        if (u.displayNameLower !== expectedLower) {
+          u.displayNameLower = expectedLower;
+          changed = true;
+        }
+      }
+      if (changed) saveLocalDB(ldb);
     }
 
     function saveLocalDB(ldb) {
@@ -1581,20 +1840,25 @@
       try {
         if (isCloud) {
           if (state.authTab === "register") {
-            const cred = await createUserWithEmailAndPassword(auth, email, password);
-            await updateProfile(cred.user, { displayName });
-            await setDoc(doc(db, "users", cred.user.uid), {
-              uid: cred.user.uid,
-              emailLower: email,
-              displayName,
-              friends: [],
-              createdAt: serverTimestamp()
-            });
+            state.pendingRegName = displayName;
+            try {
+              const cred = await createUserWithEmailAndPassword(auth, email, password);
+              await updateProfile(cred.user, { displayName });
+              await setDoc(doc(db, "users", cred.user.uid), {
+                uid: cred.user.uid,
+                emailLower: email,
+                displayName,
+                displayNameLower: displayName.toLowerCase()
+              }, { merge: true });
+            } finally {
+              setTimeout(() => { state.pendingRegName = ""; }, 2500);
+            }
           } else {
             await signInWithEmailAndPassword(auth, email, password);
           }
         } else {
           const ldb = loadLocalDB();
+          ensureLocalUsersMetadata(ldb);
           if (state.authTab === "register") {
             if (ldb.users.some((u) => u.emailLower === email)) {
               throw new Error("อีเมลนี้ถูกสมัครไว้แล้วในเครื่องนี้");
@@ -1603,6 +1867,8 @@
               uid: genId("u"),
               emailLower: email,
               displayName,
+              displayNameLower: displayName.toLowerCase(),
+              friendCode: generateFriendCode(),
               passwordHash: hashLocalPass(password),
               friends: []
             };
@@ -1704,11 +1970,15 @@
 
     /* ================= SESSION BOOTSTRAP ================= */
     function enterSignedInLocal(userObj) {
+      const ldb = loadLocalDB();
+      ensureLocalUsersMetadata(ldb);
+      const fresh = ldb.users.find((u) => u.uid === userObj.uid) || userObj;
       state.user = {
-        uid: userObj.uid,
-        emailLower: userObj.emailLower,
-        displayName: userObj.displayName || nameFromEmail(userObj.emailLower),
-        friends: Array.isArray(userObj.friends) ? userObj.friends : []
+        uid: fresh.uid,
+        emailLower: fresh.emailLower,
+        displayName: fresh.displayName || nameFromEmail(fresh.emailLower),
+        friendCode: normalizeFriendCode(fresh.friendCode || ""),
+        friends: Array.isArray(fresh.friends) ? fresh.friends : []
       };
       refreshLocalRooms("bottom");
       if (state.unlocked) {
@@ -1723,13 +1993,17 @@
     function refreshLocalRooms(scrollMode = "auto") {
       if (!state.user) return;
       const ldb = loadLocalDB();
+      ensureLocalUsersMetadata(ldb);
       const freshMe = ldb.users.find((u) => u.uid === state.user.uid);
       if (freshMe) {
+        state.user.displayName = freshMe.displayName || state.user.displayName;
+        state.user.friendCode = normalizeFriendCode(freshMe.friendCode || state.user.friendCode);
         state.user.friends = Array.isArray(freshMe.friends) ? freshMe.friends : [];
       }
       state.rooms = ldb.rooms
         .filter((r) => Array.isArray(r.members) && r.members.includes(state.user.uid))
         .sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+      renderSidebarHeader();
       renderSidebarList();
       if (state.activeRoomId) {
         const all = (ldb.messages[state.activeRoomId] || []).slice();
@@ -1750,22 +2024,56 @@
         const userRef = doc(db, "users", fbUser.uid);
 
         const snap = await getDoc(userRef);
-        const fallbackName = fbUser.displayName || nameFromEmail(emailLower);
+        const fallbackName = state.pendingRegName || fbUser.displayName || nameFromEmail(emailLower);
+        let resolvedName = fallbackName;
+        let resolvedCode = "";
+        let resolvedFriends = [];
+
         if (!snap.exists()) {
+          resolvedCode = generateFriendCode();
           await setDoc(userRef, {
             uid: fbUser.uid,
             emailLower,
             displayName: fallbackName,
+            displayNameLower: fallbackName.toLowerCase(),
+            friendCode: resolvedCode,
             friends: [],
             createdAt: serverTimestamp()
-          });
+          }, { merge: true });
+        } else {
+          const data = snap.data() || {};
+          resolvedName = data.displayName || fallbackName;
+          resolvedCode = data.friendCode ? normalizeFriendCode(data.friendCode) : "";
+          resolvedFriends = Array.isArray(data.friends) ? data.friends : [];
+
+          const patch = {};
+          if (!resolvedCode) {
+            resolvedCode = generateFriendCode();
+            patch.friendCode = resolvedCode;
+          }
+          if (!data.displayName && resolvedName) {
+            patch.displayName = resolvedName;
+          }
+          if (data.displayNameLower !== resolvedName.toLowerCase()) {
+            patch.displayNameLower = resolvedName.toLowerCase();
+          }
+          if (!Array.isArray(data.friends)) {
+            patch.friends = [];
+          }
+          if (!data.emailLower && emailLower) {
+            patch.emailLower = emailLower;
+          }
+          if (Object.keys(patch).length) {
+            await updateDoc(userRef, patch).catch(() => {});
+          }
         }
 
         state.user = {
           uid: fbUser.uid,
           emailLower,
-          displayName: snap.exists() ? (snap.data().displayName || fallbackName) : fallbackName,
-          friends: snap.exists() && Array.isArray(snap.data().friends) ? snap.data().friends : []
+          displayName: resolvedName,
+          friendCode: resolvedCode,
+          friends: resolvedFriends
         };
 
         if (state.unlocked) {
@@ -1778,6 +2086,7 @@
           if (!d.exists()) return;
           const data = d.data();
           state.user.displayName = data.displayName || fallbackName;
+          if (data.friendCode) state.user.friendCode = normalizeFriendCode(data.friendCode);
           state.user.friends = Array.isArray(data.friends) ? data.friends : [];
           renderSidebarHeader();
           if (state.sidebarTab === "friends") renderSidebarList();
@@ -1813,9 +2122,26 @@
        ============================================================== */
     function renderSidebarHeader() {
       if (!state.user) return;
+      const formatted = formatFriendCode(state.user.friendCode);
       $("me-name").textContent = state.user.displayName;
       $("me-email").textContent = state.user.emailLower;
+      $("me-code").textContent = `ID: ${formatted}`;
+      if ($("my-friend-code-display")) {
+        $("my-friend-code-display").textContent = formatted;
+      }
     }
+
+    $("btn-copy-my-id").addEventListener("click", () => {
+      if (!state.user?.friendCode) return;
+      const formatted = formatFriendCode(state.user.friendCode);
+      copyText(formatted, `คัดลอกรหัส ID: ${formatted} แล้ว`);
+    });
+
+    $("btn-copy-my-id-modal").addEventListener("click", () => {
+      if (!state.user?.friendCode) return;
+      const formatted = formatFriendCode(state.user.friendCode);
+      copyText(formatted, `คัดลอกรหัส ID: ${formatted} แล้ว`);
+    });
 
     $("tab-chats").addEventListener("click", () => {
       state.sidebarTab = "chats";
@@ -1852,41 +2178,69 @@
       };
     }
 
+    function matchesRoomSearch(room, q, qCode) {
+      if (!q) return true;
+      const info = getRoomDisplay(room);
+      if (info.title.toLowerCase().includes(q)) return true;
+      if ((room.memberEmails || []).some((e) => e.toLowerCase().includes(q))) return true;
+      if ((room.members || []).some((uid) => uid.toLowerCase().includes(q))) return true;
+      if (room.memberMap) {
+        for (const m of Object.values(room.memberMap)) {
+          if ((m?.displayName || "").toLowerCase().includes(q)) return true;
+          if ((m?.email || "").toLowerCase().includes(q)) return true;
+          const fc = normalizeFriendCode(m?.friendCode || "");
+          if (qCode && fc.includes(qCode)) return true;
+        }
+      }
+      return false;
+    }
+
     function renderSidebarList() {
       const box = $("list-container");
-      const q = $("room-search").value.trim().toLowerCase();
+      const rawQ = $("room-search").value.trim();
+      const q = rawQ.toLowerCase();
+      const qCode = normalizeFriendCode(rawQ);
+
+      const quickAddBtn = rawQ
+        ? `<div class="quick-search-wrap"><button class="btn btn-ghost btn-full btn-sm" type="button" data-quick-add-query="${escapeHtml(rawQ)}">🔎 ค้นหา "${escapeHtml(rawQ)}" เพื่อเพิ่มเพื่อนใหม่</button></div>`
+        : "";
 
       if (state.sidebarTab === "friends") {
         const friends = (state.user?.friends || []).filter((f) => {
           if (!q) return true;
-          return (f.displayName || "").toLowerCase().includes(q) || (f.email || "").toLowerCase().includes(q);
+          const fc = normalizeFriendCode(f.friendCode || "");
+          return (
+            (f.displayName || "").toLowerCase().includes(q) ||
+            (f.email || "").toLowerCase().includes(q) ||
+            (qCode && fc.includes(qCode)) ||
+            String(f.uid || "").toLowerCase().includes(q)
+          );
         });
         if (!friends.length) {
-          box.innerHTML = `<div class="empty-note">ยังไม่มีเพื่อนในรายการ<br/>กดปุ่ม <b>+ เพิ่มเพื่อน</b> เพื่อเพิ่มด้วยอีเมล</div>`;
+          box.innerHTML = `<div class="empty-note">${rawQ ? "ไม่พบเพื่อนในรายการที่ตรงกับคำค้น" : "ยังไม่มีเพื่อนในรายการ<br/>กดปุ่ม <b>+ เพิ่มเพื่อน</b> เพื่อค้นหาด้วยชื่อ, ID หรืออีเมล"}</div>${quickAddBtn}`;
           return;
         }
-        box.innerHTML = friends.map((f) => `
-          <div class="list-item" data-friend-uid="${escapeHtml(f.uid)}">
-            <div class="avatar">${escapeHtml(initials(f.displayName || f.email))}</div>
-            <div class="item-body">
-              <div class="item-top">
-                <div class="item-title">${escapeHtml(f.displayName || nameFromEmail(f.email))}</div>
+        box.innerHTML = friends.map((f) => {
+          const idTag = f.friendCode ? `ID: ${formatFriendCode(f.friendCode)} · ` : "";
+          return `
+            <div class="list-item" data-friend-uid="${escapeHtml(f.uid)}">
+              <div class="avatar">${escapeHtml(initials(f.displayName || f.email))}</div>
+              <div class="item-body">
+                <div class="item-top">
+                  <div class="item-title">${escapeHtml(f.displayName || nameFromEmail(f.email))}</div>
+                </div>
+                <div class="item-sub">${escapeHtml(idTag + (f.email || ""))}</div>
               </div>
-              <div class="item-sub">${escapeHtml(f.email)}</div>
             </div>
-          </div>
-        `).join("");
+          `;
+        }).join("") + quickAddBtn;
         return;
       }
 
-      const rooms = state.rooms.filter((r) => {
-        if (!q) return true;
-        const info = getRoomDisplay(r);
-        return info.title.toLowerCase().includes(q) || (r.memberEmails || []).some((e) => e.includes(q));
-      });
+      const rooms = state.rooms.filter((r) => matchesRoomSearch(r, q, qCode));
 
       if (!rooms.length) {
-        box.innerHTML = `<div class="empty-note">ยังไม่มีห้องแชต<br/>กด <b>+ เพิ่มเพื่อน</b> หรือ <b>+ สร้างกลุ่ม</b></div>`;
+        box.innerHTML = `<div class="empty-note">${rawQ ? "ไม่พบห้องแชตที่ตรงกับคำค้น" : "ยังไม่มีห้องแชต<br/>กด <b>+ เพิ่มเพื่อน</b> หรือ <b>+ สร้างกลุ่ม</b>"}</div>${quickAddBtn}`;
         return;
       }
 
@@ -1905,10 +2259,15 @@
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") + quickAddBtn;
     }
 
     $("list-container").addEventListener("click", async (e) => {
+      const quickBtn = e.target.closest("[data-quick-add-query]");
+      if (quickBtn) {
+        openAddFriendModal(quickBtn.dataset.quickAddQuery || "");
+        return;
+      }
       const roomEl = e.target.closest("[data-room-id]");
       if (roomEl) {
         openRoom(roomEl.dataset.roomId);
@@ -1926,27 +2285,181 @@
     });
 
     /* ==============================================================
-       USER LOOKUP, FRIENDS, DM & GROUP ROOMS
+       USER SEARCH (NAME / FRIEND CODE / UID / EMAIL)
        ============================================================== */
-    async function findUserByEmail(email) {
-      const target = email.trim().toLowerCase();
-      if (isCloud) {
-        const uq = query(collection(db, "users"), where("emailLower", "==", target));
-        const snap = await getDocs(uq);
-        if (snap.empty) return null;
-        const d = snap.docs[0].data();
-        return { uid: d.uid, email: d.emailLower, displayName: d.displayName || nameFromEmail(d.emailLower) };
+    async function searchUsers(rawQuery, { includeBroad = false } = {}) {
+      const raw = String(rawQuery || "").trim();
+      if (!raw) return [];
+      const lower = raw.toLowerCase();
+      const codeNorm = normalizeFriendCode(raw);
+
+      if (!isCloud) {
+        const ldb = loadLocalDB();
+        ensureLocalUsersMetadata(ldb);
+        return ldb.users
+          .filter((u) => {
+            const dName = (u.displayName || "").toLowerCase();
+            const em = (u.emailLower || "").toLowerCase();
+            const fc = normalizeFriendCode(u.friendCode || "");
+            const uid = String(u.uid || "").toLowerCase();
+            return (
+              dName.includes(lower) ||
+              em.includes(lower) ||
+              (codeNorm && fc.includes(codeNorm)) ||
+              uid === lower ||
+              uid.startsWith(lower)
+            );
+          })
+          .map(mapUserDoc);
       }
-      const ldb = loadLocalDB();
-      const found = ldb.users.find((u) => u.emailLower === target);
-      if (!found) return null;
-      return { uid: found.uid, email: found.emailLower, displayName: found.displayName || nameFromEmail(found.emailLower) };
+
+      const resultsMap = new Map();
+      let permError = false;
+
+      const addDocSnap = (docSnap) => {
+        if (!docSnap || !docSnap.exists()) return;
+        const data = docSnap.data();
+        if (!data) return;
+        const mapped = mapUserDoc({ uid: data.uid || docSnap.id, ...data });
+        if (mapped.uid) resultsMap.set(mapped.uid, mapped);
+      };
+
+      const onQueryErr = (err) => {
+        if (err?.code === "permission-denied") permError = true;
+      };
+
+      const tasks = [];
+
+      // 1) Exact email
+      if (lower.includes("@")) {
+        tasks.push(
+          getDocs(query(collection(db, "users"), where("emailLower", "==", lower), limit(10)))
+            .then((snap) => snap.forEach(addDocSnap))
+            .catch(onQueryErr)
+        );
+      }
+
+      // 2) Exact Friend ID (8 chars or 4-16 alphanumeric)
+      if (/^[A-Z0-9]{4,16}$/.test(codeNorm)) {
+        tasks.push(
+          getDocs(query(collection(db, "users"), where("friendCode", "==", codeNorm), limit(10)))
+            .then((snap) => snap.forEach(addDocSnap))
+            .catch(onQueryErr)
+        );
+      }
+
+      // 3) Exact Firebase UID
+      if (/^[A-Za-z0-9_-]{16,64}$/.test(raw)) {
+        tasks.push(
+          getDoc(doc(db, "users", raw))
+            .then(addDocSnap)
+            .catch(onQueryErr)
+        );
+      }
+
+      // 4) Display name prefix (case-insensitive via displayNameLower)
+      tasks.push(
+        getDocs(
+          query(
+            collection(db, "users"),
+            where("displayNameLower", ">=", lower),
+            where("displayNameLower", "<=", lower + "\uf8ff"),
+            limit(20)
+          )
+        )
+          .then((snap) => snap.forEach(addDocSnap))
+          .catch(onQueryErr)
+      );
+
+      await Promise.all(tasks);
+
+      // 5) Fallback / broad substring scan (รองรับคำกลางชื่อ + บัญชีเก่าที่ยังไม่มี displayNameLower หรือ friendCode)
+      if (includeBroad || resultsMap.size === 0) {
+        try {
+          const fallbackSnap = await getDocs(query(collection(db, "users"), limit(200)));
+          fallbackSnap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (!data) return;
+            const uid = data.uid || docSnap.id;
+            const email = (data.emailLower || "").toLowerCase();
+            const dName = (data.displayName || nameFromEmail(email)).toLowerCase();
+            const fc = normalizeFriendCode(data.friendCode || "");
+            const matched =
+              dName.includes(lower) ||
+              email.includes(lower) ||
+              (codeNorm && fc.includes(codeNorm)) ||
+              uid.toLowerCase() === lower ||
+              uid.toLowerCase().startsWith(lower);
+            if (matched) addDocSnap(docSnap);
+          });
+        } catch (err) {
+          if (err?.code === "permission-denied") permError = true;
+          else console.warn("Fallback search failed:", err);
+        }
+      }
+
+      if (permError && resultsMap.size === 0) {
+        throw new Error("ค้นหาผู้ใช้ไม่ได้ — ตรวจสอบ Firestore Rules (ต้องอนุญาต read ในคอลเลกชัน users)");
+      }
+
+      return Array.from(resultsMap.values()).sort((a, b) => {
+        const score = (u) => {
+          if (u.uid === raw) return 0;
+          if (codeNorm && u.friendCode === codeNorm) return 1;
+          if (u.email === lower) return 2;
+          if (u.displayName.toLowerCase() === lower) return 3;
+          if (u.displayName.toLowerCase().startsWith(lower)) return 4;
+          return 5;
+        };
+        const diff = score(a) - score(b);
+        if (diff !== 0) return diff;
+        return a.displayName.localeCompare(b.displayName, "th");
+      });
+    }
+
+    async function resolveSingleUser(token) {
+      const raw = String(token || "").trim();
+      const lower = raw.toLowerCase();
+      const codeNorm = normalizeFriendCode(raw);
+      const list = await searchUsers(raw, { includeBroad: true });
+      if (!list.length) {
+        throw new Error(`ไม่พบผู้ใช้ "${raw}" ในระบบ`);
+      }
+
+      const exactId = list.filter((u) => u.uid === raw || (codeNorm && u.friendCode === codeNorm));
+      if (exactId.length === 1) return exactId[0];
+
+      const exactEmail = list.filter((u) => u.email === lower);
+      if (exactEmail.length === 1) return exactEmail[0];
+
+      const exactName = list.filter((u) => u.displayName.toLowerCase() === lower);
+      if (exactName.length === 1) return exactName[0];
+      if (exactName.length > 1) {
+        throw new Error(`พบชื่อ "${raw}" หลายคน กรุณาระบุรหัส ID หรืออีเมล`);
+      }
+
+      if (list.length === 1) return list[0];
+      throw new Error(`พบผู้ใช้ใกล้เคียง "${raw}" หลายคน กรุณาระบุรหัส ID หรืออีเมลให้ชัดขึ้น`);
     }
 
     async function saveFriendLocallyOrCloud(friendObj) {
+      const cleanObj = {
+        uid: friendObj.uid,
+        email: friendObj.email || "",
+        displayName: friendObj.displayName || nameFromEmail(friendObj.email),
+        friendCode: friendObj.friendCode ? normalizeFriendCode(friendObj.friendCode) : ""
+      };
       const current = Array.isArray(state.user.friends) ? state.user.friends : [];
-      if (current.some((f) => f.uid === friendObj.uid)) return;
-      const updated = [...current, friendObj];
+      const existingIdx = current.findIndex((f) => f.uid === cleanObj.uid);
+      let updated;
+      if (existingIdx !== -1) {
+        // อัปเดตข้อมูลล่าสุด (เช่น เติม friendCode / ชื่อใหม่)
+        updated = current.slice();
+        updated[existingIdx] = { ...updated[existingIdx], ...cleanObj };
+      } else {
+        updated = [...current, cleanObj];
+      }
+
       if (isCloud) {
         await setDoc(doc(db, "users", state.user.uid), { friends: updated }, { merge: true });
       } else {
@@ -1967,8 +2480,16 @@
       if (existing) return dmId;
 
       const memberMap = {
-        [state.user.uid]: { displayName: state.user.displayName, email: state.user.emailLower },
-        [otherUser.uid]: { displayName: otherUser.displayName, email: otherUser.email }
+        [state.user.uid]: {
+          displayName: state.user.displayName,
+          email: state.user.emailLower,
+          friendCode: state.user.friendCode || ""
+        },
+        [otherUser.uid]: {
+          displayName: otherUser.displayName,
+          email: otherUser.email || "",
+          friendCode: otherUser.friendCode || ""
+        }
       };
 
       if (isCloud) {
@@ -1979,7 +2500,7 @@
             type: "dm",
             name: "",
             members: pair,
-            memberEmails: Array.from(new Set([state.user.emailLower, otherUser.email])),
+            memberEmails: Array.from(new Set([state.user.emailLower, otherUser.email].filter(Boolean))),
             memberMap,
             lastMessage: "",
             createdBy: state.user.uid,
@@ -1994,7 +2515,7 @@
             type: "dm",
             name: "",
             members: pair,
-            memberEmails: Array.from(new Set([state.user.emailLower, otherUser.email])),
+            memberEmails: Array.from(new Set([state.user.emailLower, otherUser.email].filter(Boolean))),
             memberMap,
             lastMessage: "",
             createdBy: state.user.uid,
@@ -2158,7 +2679,6 @@
           const newLive = [];
           qs.forEach((d) => newLive.push({ id: d.id, ...d.data() }));
 
-          // เก็บข้อความเก่าที่หลุดออกจากกรอบ limitToLast(50) เมื่อมีข้อความใหม่เข้ามา
           if (!isInitial && newLive.length >= PAGE_SIZE && prevLive.length) {
             const firstNewMs = toSortMillis(newLive[0].createdAt);
             const newIdSet = new Set(newLive.map((m) => m.id));
@@ -2618,59 +3138,191 @@
       if (e.target === $("modal-backdrop")) closeAllModals();
     });
 
-    /* --- Add Friend Modal --- */
-    $("btn-add-friend").addEventListener("click", () => {
-      $("friend-email-input").value = "";
+    /* --- Add Friend Modal (Search by Name / Friend Code / UID / Email) --- */
+    function openAddFriendModal(initialQuery = "") {
+      $("my-friend-code-display").textContent = formatFriendCode(state.user?.friendCode);
+      $("friend-query-input").value = initialQuery;
       $("friend-status").textContent = "";
       $("friend-status").classList.remove("ok");
+      state.friendSearchResults = [];
       openModal("modal-friend");
-      $("friend-email-input").focus();
-    });
+      $("friend-query-input").focus();
+      if (initialQuery.trim()) {
+        runFriendSearch(true);
+      } else {
+        $("friend-search-results").innerHTML = `<div class="empty-inline">พิมพ์ชื่อที่แสดง, รหัส ID 8 หลัก, UID หรืออีเมล<br/>เพื่อค้นหาและกดเพิ่มเพื่อน</div>`;
+      }
+    }
 
-    $("btn-friend-submit").addEventListener("click", async () => {
-      const email = $("friend-email-input").value.trim().toLowerCase();
+    $("btn-add-friend").addEventListener("click", () => openAddFriendModal(""));
+
+    async function runFriendSearch(includeBroad = false) {
+      const q = $("friend-query-input").value.trim();
       const st = $("friend-status");
+      const box = $("friend-search-results");
       st.classList.remove("ok");
       st.textContent = "";
-      if (!email) { st.textContent = "กรุณากรอกอีเมล"; return; }
-      if (email === state.user.emailLower) { st.textContent = "ไม่สามารถเพิ่มอีเมลตัวเองได้"; return; }
 
-      $("btn-friend-submit").disabled = true;
+      if (!q) {
+        state.friendSearchResults = [];
+        box.innerHTML = `<div class="empty-inline">พิมพ์ชื่อที่แสดง, รหัส ID 8 หลัก, UID หรืออีเมล<br/>เพื่อค้นหาและกดเพิ่มเพื่อน</div>`;
+        return;
+      }
+
+      const token = ++state.friendSearchToken;
+      $("btn-friend-search").disabled = true;
+      box.innerHTML = `<div class="empty-inline">กำลังค้นหา...</div>`;
+
       try {
-        const found = await findUserByEmail(email);
-        if (!found) {
-          st.textContent = "ยังไม่พบอีเมลนี้ในระบบ (ให้อีกฝ่ายสมัครก่อน)";
+        const users = await searchUsers(q, { includeBroad });
+        if (token !== state.friendSearchToken) return;
+        state.friendSearchResults = users;
+
+        if (!users.length) {
+          box.innerHTML = `<div class="empty-inline">ไม่พบผู้ใช้ที่ตรงกับ "${escapeHtml(q)}"<br/>ตรวจสอบชื่อ, รหัส ID หรือให้อีกฝ่ายสมัครสมาชิกก่อน</div>`;
           return;
         }
-        await saveFriendLocallyOrCloud(found);
-        const roomId = await ensureDmRoom(found);
+
+        const friendUidSet = new Set((state.user?.friends || []).map((f) => f.uid));
+        box.innerHTML = users.map((u) => {
+          const isMe = u.uid === state.user?.uid;
+          const isFriend = friendUidSet.has(u.uid);
+          const idHtml = u.friendCode
+            ? `<span class="result-code">ID: ${escapeHtml(formatFriendCode(u.friendCode))}</span> · `
+            : "";
+
+          let actionHtml = "";
+          if (isMe) {
+            actionHtml = `<span class="pill">คุณ</span>`;
+          } else if (isFriend) {
+            actionHtml = `<button class="btn btn-ghost btn-sm" type="button" data-pick-uid="${escapeHtml(u.uid)}">แชตเลย</button>`;
+          } else {
+            actionHtml = `<button class="btn btn-primary btn-sm" type="button" data-pick-uid="${escapeHtml(u.uid)}">+ เพิ่ม</button>`;
+          }
+
+          return `
+            <div class="result-row">
+              <div class="avatar sm">${escapeHtml(initials(u.displayName || u.email))}</div>
+              <div class="result-meta">
+                <div class="result-name">${escapeHtml(u.displayName)}</div>
+                <div class="result-sub">${idHtml}${escapeHtml(u.email)}</div>
+              </div>
+              ${actionHtml}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        if (token !== state.friendSearchToken) return;
+        box.innerHTML = `<div class="empty-inline">เกิดข้อผิดพลาดระหว่างค้นหา</div>`;
+        st.textContent = err?.message || "ค้นหาไม่สำเร็จ";
+      } finally {
+        if (token === state.friendSearchToken) $("btn-friend-search").disabled = false;
+      }
+    }
+
+    let friendDebounce = null;
+    $("friend-query-input").addEventListener("input", () => {
+      clearTimeout(friendDebounce);
+      const val = $("friend-query-input").value.trim();
+      if (!val) {
+        state.friendSearchResults = [];
+        $("friend-status").textContent = "";
+        $("friend-search-results").innerHTML = `<div class="empty-inline">พิมพ์ชื่อที่แสดง, รหัส ID 8 หลัก, UID หรืออีเมล<br/>เพื่อค้นหาและกดเพิ่มเพื่อน</div>`;
+        return;
+      }
+      friendDebounce = setTimeout(() => runFriendSearch(false), 320);
+    });
+
+    $("friend-query-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(friendDebounce);
+        runFriendSearch(true);
+      }
+    });
+
+    $("btn-friend-search").addEventListener("click", () => {
+      clearTimeout(friendDebounce);
+      runFriendSearch(true);
+    });
+
+    $("friend-search-results").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-pick-uid]");
+      if (!btn) return;
+      const uid = btn.dataset.pickUid;
+      const target = state.friendSearchResults.find((u) => u.uid === uid);
+      if (!target) return;
+      if (target.uid === state.user?.uid) {
+        showToast("ไม่สามารถเพิ่มตัวเองได้");
+        return;
+      }
+      btn.disabled = true;
+      try {
+        await saveFriendLocallyOrCloud(target);
+        const roomId = await ensureDmRoom(target);
         closeAllModals();
         openRoom(roomId);
-        showToast(`เปิดแชตกับ ${found.displayName} แล้ว`);
+        showToast(`เปิดแชตกับ ${target.displayName} แล้ว`);
       } catch (err) {
-        st.textContent = err?.message || "เพิ่มเพื่อนไม่สำเร็จ";
-      } finally {
-        $("btn-friend-submit").disabled = false;
+        $("friend-status").textContent = err?.message || "เพิ่มเพื่อนไม่สำเร็จ";
+        btn.disabled = false;
       }
     });
 
     /* --- New Group Modal --- */
+    function renderGroupFriendsPick() {
+      const filter = ($("group-friend-filter")?.value || "").trim().toLowerCase();
+      const filterCode = normalizeFriendCode(filter);
+      const allFriends = state.user?.friends || [];
+      const friends = allFriends.filter((f) => {
+        if (!filter) return true;
+        const fc = normalizeFriendCode(f.friendCode || "");
+        return (
+          (f.displayName || "").toLowerCase().includes(filter) ||
+          (f.email || "").toLowerCase().includes(filter) ||
+          (filterCode && fc.includes(filterCode)) ||
+          String(f.uid || "").toLowerCase().includes(filter)
+        );
+      });
+
+      if (!allFriends.length) {
+        $("group-friends-pick").innerHTML = `<div class="helper" style="padding:8px;">ยังไม่มีเพื่อนในรายการ สามารถกรอกชื่อ, รหัส ID หรืออีเมลด้านล่างได้</div>`;
+        return;
+      }
+      if (!friends.length) {
+        $("group-friends-pick").innerHTML = `<div class="helper" style="padding:8px;">ไม่พบเพื่อนที่ตรงกับคำค้น</div>`;
+        return;
+      }
+
+      $("group-friends-pick").innerHTML = friends.map((f) => {
+        const checked = state.groupSelectedUids.has(f.uid) ? "checked" : "";
+        const idTxt = f.friendCode ? ` · ${formatFriendCode(f.friendCode)}` : "";
+        return `
+          <label class="check-row">
+            <input type="checkbox" value="${escapeHtml(f.uid)}" ${checked} />
+            <span>${escapeHtml(f.displayName)} <small style="color:var(--muted);">(${escapeHtml(f.email + idTxt)})</small></span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    $("group-friend-filter").addEventListener("input", renderGroupFriendsPick);
+    $("group-friends-pick").addEventListener("change", (e) => {
+      const chk = e.target;
+      if (chk && chk.type === "checkbox") {
+        if (chk.checked) state.groupSelectedUids.add(chk.value);
+        else state.groupSelectedUids.delete(chk.value);
+      }
+    });
+
     $("btn-new-group").addEventListener("click", () => {
       $("group-name-input").value = "";
-      $("group-extra-emails").value = "";
+      $("group-friend-filter").value = "";
+      $("group-extra-queries").value = "";
       $("group-status").textContent = "";
       $("group-status").classList.remove("ok");
-
-      const friends = state.user?.friends || [];
-      $("group-friends-pick").innerHTML = friends.length
-        ? friends.map((f) => `
-            <label class="check-row">
-              <input type="checkbox" value="${escapeHtml(f.uid)}" data-email="${escapeHtml(f.email)}" data-name="${escapeHtml(f.displayName)}" />
-              <span>${escapeHtml(f.displayName)} <small style="color:var(--muted);">(${escapeHtml(f.email)})</small></span>
-            </label>
-          `).join("")
-        : `<div class="helper" style="padding:8px;">ยังไม่มีเพื่อนในรายการ สามารถกรอกอีเมลด้านล่างได้</div>`;
-
+      state.groupSelectedUids = new Set();
+      renderGroupFriendsPick();
       openModal("modal-group");
       $("group-name-input").focus();
     });
@@ -2683,31 +3335,41 @@
       if (!groupName) { st.textContent = "กรุณาตั้งชื่อกลุ่ม"; return; }
 
       const memberMap = {
-        [state.user.uid]: { displayName: state.user.displayName, email: state.user.emailLower }
+        [state.user.uid]: {
+          displayName: state.user.displayName,
+          email: state.user.emailLower,
+          friendCode: state.user.friendCode || ""
+        }
       };
       const memberSet = new Set([state.user.uid]);
       const emailSet = new Set([state.user.emailLower]);
 
-      document.querySelectorAll("#group-friends-pick input:checked").forEach((chk) => {
-        memberSet.add(chk.value);
-        emailSet.add(chk.dataset.email);
-        memberMap[chk.value] = { displayName: chk.dataset.name, email: chk.dataset.email };
-      });
+      for (const uid of state.groupSelectedUids) {
+        const f = (state.user?.friends || []).find((x) => x.uid === uid);
+        if (!f) continue;
+        memberSet.add(f.uid);
+        if (f.email) emailSet.add(f.email);
+        memberMap[f.uid] = {
+          displayName: f.displayName,
+          email: f.email || "",
+          friendCode: f.friendCode || ""
+        };
+      }
 
-      const extraRaw = $("group-extra-emails").value.trim();
-      const extraEmails = extraRaw ? extraRaw.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) : [];
+      const extraRaw = $("group-extra-queries").value.trim();
+      const extraTokens = extraRaw ? extraRaw.split(",").map((s) => s.trim()).filter(Boolean) : [];
 
       $("btn-group-submit").disabled = true;
       try {
-        for (const em of extraEmails) {
-          const found = await findUserByEmail(em);
-          if (!found) {
-            st.textContent = `ยังไม่พบอีเมล ${em} ในระบบ`;
-            return;
-          }
+        for (const token of extraTokens) {
+          const found = await resolveSingleUser(token);
           memberSet.add(found.uid);
-          emailSet.add(found.email);
-          memberMap[found.uid] = { displayName: found.displayName, email: found.email };
+          if (found.email) emailSet.add(found.email);
+          memberMap[found.uid] = {
+            displayName: found.displayName,
+            email: found.email || "",
+            friendCode: found.friendCode || ""
+          };
         }
 
         const roomData = {
@@ -2745,69 +3407,144 @@
     });
 
     /* --- Room Info / Invite Modal --- */
+    function renderRoomInfoMembers(room) {
+      const members = room.members || [];
+      $("info-members-list").innerHTML = members.map((uid) => {
+        const m = room.memberMap?.[uid] || {};
+        const dName = m.displayName || nameFromEmail(m.email || "user");
+        const idTxt = m.friendCode ? `ID: ${formatFriendCode(m.friendCode)}` : "";
+        const emailTxt = m.email || "";
+        const sub = [idTxt, emailTxt].filter(Boolean).join(" · ");
+        return `
+          <div class="member-row">
+            <div>
+              <div>${escapeHtml(dName)} ${uid === state.user.uid ? "(คุณ)" : ""}</div>
+              <small>${escapeHtml(sub)}</small>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     $("btn-room-info").addEventListener("click", () => {
       const room = state.rooms.find((r) => r.id === state.activeRoomId);
       if (!room) return;
       const info = getRoomDisplay(room);
       $("info-room-name").textContent = info.title;
       $("info-room-type").textContent = info.isGroup ? `กลุ่มแชต · ${(room.members || []).length} สมาชิก` : "แชตส่วนตัว";
-
-      const members = room.members || [];
-      $("info-members-list").innerHTML = members.map((uid) => {
-        const m = room.memberMap?.[uid] || {};
-        const dName = m.displayName || nameFromEmail(m.email || "user");
-        const email = m.email || "";
-        return `
-          <div class="member-row">
-            <div>
-              <div>${escapeHtml(dName)} ${uid === state.user.uid ? "(คุณ)" : ""}</div>
-              <small>${escapeHtml(email)}</small>
-            </div>
-          </div>
-        `;
-      }).join("");
+      renderRoomInfoMembers(room);
 
       $("info-invite-wrap").classList.toggle("hidden", !info.isGroup);
-      $("info-invite-email").value = "";
+      $("info-invite-input").value = "";
       $("info-status").textContent = "";
       $("info-status").classList.remove("ok");
+      state.inviteSearchResults = [];
+      $("info-invite-results").innerHTML = `<div class="empty-inline">ค้นหาผู้ใช้ด้วยชื่อ, ID หรืออีเมล เพื่อกดเชิญเข้ากลุ่ม</div>`;
       openModal("modal-room-info");
     });
 
-    $("btn-invite-submit").addEventListener("click", async () => {
+    async function runInviteSearch(includeBroad = true) {
       const room = state.rooms.find((r) => r.id === state.activeRoomId);
       if (!room || room.type !== "group") return;
-      const email = $("info-invite-email").value.trim().toLowerCase();
+      const q = $("info-invite-input").value.trim();
+      const st = $("info-status");
+      const box = $("info-invite-results");
+      st.classList.remove("ok");
+      st.textContent = "";
+
+      if (!q) {
+        box.innerHTML = `<div class="empty-inline">กรุณากรอกชื่อ, รหัส ID หรืออีเมล</div>`;
+        return;
+      }
+
+      const token = ++state.inviteSearchToken;
+      $("btn-invite-search").disabled = true;
+      box.innerHTML = `<div class="empty-inline">กำลังค้นหา...</div>`;
+
+      try {
+        const users = await searchUsers(q, { includeBroad });
+        if (token !== state.inviteSearchToken) return;
+        state.inviteSearchResults = users;
+
+        if (!users.length) {
+          box.innerHTML = `<div class="empty-inline">ไม่พบผู้ใช้ที่ตรงกับ "${escapeHtml(q)}"</div>`;
+          return;
+        }
+
+        const inGroup = new Set(room.members || []);
+        box.innerHTML = users.map((u) => {
+          const already = inGroup.has(u.uid);
+          const idHtml = u.friendCode
+            ? `<span class="result-code">ID: ${escapeHtml(formatFriendCode(u.friendCode))}</span> · `
+            : "";
+          const actionHtml = already
+            ? `<span class="pill">อยู่ในกลุ่มแล้ว</span>`
+            : `<button class="btn btn-primary btn-sm" type="button" data-invite-uid="${escapeHtml(u.uid)}">เชิญ</button>`;
+          return `
+            <div class="result-row">
+              <div class="avatar sm">${escapeHtml(initials(u.displayName || u.email))}</div>
+              <div class="result-meta">
+                <div class="result-name">${escapeHtml(u.displayName)}</div>
+                <div class="result-sub">${idHtml}${escapeHtml(u.email)}</div>
+              </div>
+              ${actionHtml}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        if (token !== state.inviteSearchToken) return;
+        st.textContent = err?.message || "ค้นหาไม่สำเร็จ";
+        box.innerHTML = `<div class="empty-inline">เกิดข้อผิดพลาดระหว่างค้นหา</div>`;
+      } finally {
+        if (token === state.inviteSearchToken) $("btn-invite-search").disabled = false;
+      }
+    }
+
+    $("btn-invite-search").addEventListener("click", () => runInviteSearch(true));
+    $("info-invite-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runInviteSearch(true);
+      }
+    });
+
+    $("info-invite-results").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-invite-uid]");
+      if (!btn) return;
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!room || room.type !== "group") return;
+      const uid = btn.dataset.inviteUid;
+      const found = state.inviteSearchResults.find((u) => u.uid === uid);
+      if (!found) return;
+
       const st = $("info-status");
       st.classList.remove("ok");
       st.textContent = "";
-      if (!email) { st.textContent = "กรุณากรอกอีเมล"; return; }
+      btn.disabled = true;
 
-      $("btn-invite-submit").disabled = true;
       try {
-        const found = await findUserByEmail(email);
-        if (!found) {
-          st.textContent = "ยังไม่พบอีเมลนี้ในระบบ";
-          return;
-        }
         if ((room.members || []).includes(found.uid)) {
           st.textContent = "สมาชิกคนนี้อยู่ในกลุ่มแล้ว";
           return;
         }
-
+        const metaObj = {
+          displayName: found.displayName,
+          email: found.email || "",
+          friendCode: found.friendCode || ""
+        };
         if (isCloud) {
           await updateDoc(doc(db, "rooms", room.id), {
             members: arrayUnion(found.uid),
-            memberEmails: arrayUnion(found.email),
-            [`memberMap.${found.uid}`]: { displayName: found.displayName, email: found.email }
+            ...(found.email ? { memberEmails: arrayUnion(found.email) } : {}),
+            [`memberMap.${found.uid}`]: metaObj
           });
         } else {
           const ldb = loadLocalDB();
           const lr = ldb.rooms.find((r) => r.id === room.id);
           if (lr) {
             lr.members = Array.from(new Set([...(lr.members || []), found.uid]));
-            lr.memberEmails = Array.from(new Set([...(lr.memberEmails || []), found.email]));
-            lr.memberMap = { ...(lr.memberMap || {}), [found.uid]: { displayName: found.displayName, email: found.email } };
+            if (found.email) lr.memberEmails = Array.from(new Set([...(lr.memberEmails || []), found.email]));
+            lr.memberMap = { ...(lr.memberMap || {}), [found.uid]: metaObj };
             saveLocalDB(ldb);
           }
           refreshLocalRooms("auto");
@@ -2816,8 +3553,7 @@
         showToast(`เชิญ ${found.displayName} เข้ากลุ่มแล้ว`);
       } catch (err) {
         st.textContent = err?.message || "เชิญไม่สำเร็จ";
-      } finally {
-        $("btn-invite-submit").disabled = false;
+        btn.disabled = false;
       }
     });
 
@@ -2832,6 +3568,7 @@
 
     $("btn-settings").addEventListener("click", () => {
       const p = state.prefs;
+      $("set-display-name").value = state.user?.displayName || "";
       $("set-cover-mode").value = p.coverMode;
       $("set-notify-enabled").checked = Boolean(p.notifyEnabled);
       $("set-notify-provider").value = p.notifyProvider;
@@ -2863,7 +3600,43 @@
       };
     }
 
-    $("btn-save-settings").addEventListener("click", () => {
+    $("btn-save-settings").addEventListener("click", async () => {
+      const newName = $("set-display-name").value.trim();
+      const st = $("settings-status");
+      st.classList.remove("ok");
+      st.textContent = "";
+
+      if (state.user && newName && newName !== state.user.displayName) {
+        $("btn-save-settings").disabled = true;
+        try {
+          if (isCloud) {
+            if (auth.currentUser) {
+              await updateProfile(auth.currentUser, { displayName: newName });
+            }
+            await updateDoc(doc(db, "users", state.user.uid), {
+              displayName: newName,
+              displayNameLower: newName.toLowerCase()
+            });
+          } else {
+            const ldb = loadLocalDB();
+            const me = ldb.users.find((u) => u.uid === state.user.uid);
+            if (me) {
+              me.displayName = newName;
+              me.displayNameLower = newName.toLowerCase();
+              saveLocalDB(ldb);
+            }
+          }
+          state.user.displayName = newName;
+          renderSidebarHeader();
+        } catch (err) {
+          st.textContent = err?.message || "อัปเดตชื่อที่แสดงไม่สำเร็จ";
+          $("btn-save-settings").disabled = false;
+          return;
+        } finally {
+          $("btn-save-settings").disabled = false;
+        }
+      }
+
       state.prefs = readSettingsForm();
       savePrefs();
       applyCoverMode();
