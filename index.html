@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Document</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1c222b;
+      --border: #2b3441;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --mine: #1d4ed8;
+      --other: #212834;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= COVER / STEALTH LAYER ================= */
+    #cover-view {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .cover-mode {
+      width: 100%;
+      height: 100%;
+    }
+
+    #cover-blank {
+      background: #ffffff;
+    }
+
+    #cover-scenic {
+      background: #101622;
+      overflow: hidden;
+    }
+
+    #cover-scenic svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    #cover-404 {
+      background: #ffffff;
+      color: #222;
+      font-family: "Times New Roman", Times, serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 32px;
+    }
+
+    #cover-404 h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    #cover-404 hr {
+      width: 96%;
+      border: 0;
+      border-top: 1px solid #999;
+      margin-bottom: 10px;
+    }
+
+    #cover-404 p {
+      font-size: 15px;
+    }
+
+    /* Secret trigger: bottom-right corner, tap 5 times within 2.5s */
+    #stealth-trigger {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 56px;
+      height: 56px;
+      z-index: 101;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 12px;
+      cursor: default;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #stealth-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(128, 128, 128, 0.14);
+      pointer-events: none;
+    }
+
+    /* ================= AUTH VIEW ================= */
+    #auth-view {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .auth-top h2 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--panel-2);
+    }
+
+    .pill.cloud {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .pill.local {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 16px;
+    }
+
+    .seg-tabs button {
+      border: 0;
+      background: transparent;
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .seg-tabs button.active {
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #262e3a;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-full { width: 100%; }
+
+    .status-msg {
+      min-height: 18px;
+      font-size: 12px;
+      margin: 8px 0 10px;
+      color: #fca5a5;
+      line-height: 1.4;
+    }
+
+    .status-msg.ok {
+      color: #86efac;
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .link-btn:hover { color: var(--text); }
+
+    /* ================= MAIN CHAT APP ================= */
+    #app-view {
+      display: flex;
+      height: 100dvh;
+      height: 100vh;
+      width: 100%;
+      background: var(--bg);
+    }
+
+    #sidebar {
+      width: 310px;
+      min-width: 280px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .me-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .me-meta .name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .me-meta .email {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .icon-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .icon-btn.danger:hover {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px 6px;
+    }
+
+    .sidebar-actions .btn {
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .sidebar-search {
+      padding: 6px 12px 8px;
+    }
+
+    .sidebar-search input {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .sidebar-tabs {
+      padding: 0 12px 8px;
+    }
+
+    .sidebar-tabs .seg-tabs {
+      margin-bottom: 0;
+    }
+
+    #list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px 12px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+
+    .list-item:hover {
+      background: var(--panel-2);
+    }
+
+    .list-item.active {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 50%;
+      background: #243044;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+
+    .avatar.group {
+      background: #2e2444;
+      color: #c4b5fd;
+      border-radius: 12px;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-time {
+      font-size: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .empty-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 16px;
+      line-height: 1.6;
+    }
+
+    /* Chat Area */
+    #chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      position: relative;
+      background: var(--bg);
+    }
+
+    #chat-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+      gap: 8px;
+    }
+
+    #chat-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #btn-back-list {
+      display: none;
+    }
+
+    .room-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .room-meta .title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .room-meta .subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 78%;
+      align-self: flex-start;
+    }
+
+    .msg-row.mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .msg-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .msg-row.mine .msg-wrap {
+      flex-direction: row-reverse;
+    }
+
+    .bubble {
+      background: var(--other);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 14px;
+      border-bottom-left-radius: 4px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .msg-row.mine .bubble {
+      background: var(--mine);
+      border-color: rgba(255, 255, 255, 0.08);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-image {
+      max-width: 280px;
+      max-height: 320px;
+      width: auto;
+      height: auto;
+      border-radius: 9px;
+      display: block;
+      cursor: zoom-in;
+      margin-bottom: 4px;
+    }
+
+    .msg-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      color: #bfdbfe;
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .msg-file:hover { text-decoration: underline; }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      padding: 0 4px;
+    }
+
+    .msg-del {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 4px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .msg-row:hover .msg-del { opacity: 0.8; }
+    .msg-del:hover { color: var(--danger); opacity: 1; }
+
+    /* Drop Overlay */
+    #drop-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 17, 23, 0.85);
+      border: 2px dashed var(--accent);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #93c5fd;
+      pointer-events: none;
+    }
+
+    /* Pending Attachment Bar */
+    #pending-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+
+    #pending-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    #pending-name {
+      flex: 1;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Composer */
+    #composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+
+    #msg-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      resize: none;
+      max-height: 120px;
+      line-height: 1.4;
+      outline: none;
+    }
+
+    #msg-input:focus { border-color: var(--accent); }
+
+    /* ================= MODALS ================= */
+    #modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 { font-size: 16px; font-weight: 600; }
+
+    .check-list {
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      padding: 6px;
+      margin-bottom: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .check-row:hover { background: var(--panel-2); }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .member-row:last-child { border-bottom: 0; }
+    .member-row small { color: var(--muted); }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .helper {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    /* ================= LIGHTBOX & TOAST ================= */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      cursor: zoom-out;
+    }
+
+    #lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid #374151;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 150;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    /* ================= MOBILE RESPONSIVE ================= */
+    @media (max-width: 768px) {
+      #sidebar {
+        width: 100%;
+        min-width: 0;
+        border-right: 0;
+      }
+
+      #app-view.in-chat #sidebar {
+        display: none;
+      }
+
+      #app-view:not(.in-chat) #chat-main {
+        display: none;
+      }
+
+      #btn-back-list {
+        display: inline-flex;
+      }
+
+      .msg-row {
+        max-width: 88%;
+      }
+
+      .msg-del {
+        opacity: 0.6;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. STEALTH COVER VIEW ================= -->
+  <div id="cover-view">
+    <div id="cover-blank" class="cover-mode"></div>
+
+    <div id="cover-scenic" class="cover-mode hidden">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="55%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+          <radialGradient id="moonGlow" cx="76%" cy="24%" r="22%">
+            <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#e2e8f0" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1440" height="900" fill="url(#sky)"/>
+        <rect width="1440" height="900" fill="url(#moonGlow)"/>
+        <circle cx="1095" cy="215" r="52" fill="#e2e8f0" opacity="0.88"/>
+        <path d="M0 620 L220 460 L460 590 L740 390 L1020 560 L1240 440 L1440 570 L1440 900 L0 900 Z" fill="#1b2538"/>
+        <path d="M0 700 L310 530 L590 665 L910 510 L1180 650 L1440 540 L1440 900 L0 900 Z" fill="#131b2b"/>
+        <path d="M0 760 Q360 710 720 770 T1440 740 L1440 900 L0 900 Z" fill="#0c111d"/>
+      </svg>
+    </div>
+
+    <div id="cover-404" class="cover-mode hidden">
+      <h1>404 Not Found</h1>
+      <hr />
+      <p>nginx/1.24.0</p>
+    </div>
+
+    <!-- Invisible/faint secret trigger (tap 5 times in 2.5s or press Ctrl+Shift+L) -->
+    <div id="stealth-trigger" aria-hidden="true">
+      <div id="stealth-dot"></div>
+    </div>
+  </div>
+
+  <!-- ================= 2. AUTH VIEW ================= -->
+  <div id="auth-view" class="hidden">
+    <div class="auth-card">
+      <div class="auth-top">
+        <h2 id="auth-title">เข้าสู่ระบบ</h2>
+        <span id="auth-mode-badge" class="pill local">Local Demo</span>
+      </div>
+
+      <div class="seg-tabs">
+        <button type="button" data-auth-tab="login" class="active">เข้าสู่ระบบ</button>
+        <button type="button" data-auth-tab="register">สมัครสมาชิก</button>
+      </div>
+
+      <form id="auth-form">
+        <div id="auth-name-wrap" class="field hidden">
+          <label for="auth-name">ชื่อที่แสดง</label>
+          <input id="auth-name" class="input" type="text" placeholder="เช่น Alex" maxlength="40" />
+        </div>
+
+        <div class="field">
+          <label for="auth-email">อีเมล</label>
+          <input id="auth-email" class="input" type="email" placeholder="name@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="field">
+          <label for="auth-password">รหัสผ่าน</label>
+          <input id="auth-password" class="input" type="password" placeholder="อย่างน้อย 6 ตัวอักษร" required minlength="6" autocomplete="current-password" />
+        </div>
+
+        <div id="auth-error" class="status-msg"></div>
+
+        <button id="auth-submit" class="btn btn-primary btn-full" type="submit">เข้าสู่ระบบ</button>
+      </form>
+
+      <div class="auth-links">
+        <button id="auth-reset-btn" class="link-btn" type="button">ลืมรหัสผ่าน</button>
+        <button id="auth-back-cover" class="link-btn" type="button">ซ่อนหน้าจอ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3. MAIN CHAT APP ================= -->
+  <div id="app-view" class="hidden">
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="me-meta">
+          <div class="name">
+            <span id="me-name">-</span>
+            <span id="mode-pill" class="pill local">Local</span>
+          </div>
+          <div id="me-email" class="email">-</div>
+        </div>
+        <div class="icon-row">
+          <button id="btn-settings" class="icon-btn" title="ตั้งค่า">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.32.13.66.2 1 .2H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button id="btn-lock" class="icon-btn" title="ล็อกกลับหน้าแรก (Esc x2)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+          </button>
+          <button id="btn-logout" class="icon-btn danger" title="ออกจากระบบ">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-add-friend" class="btn btn-ghost" type="button">+ เพิ่มเพื่อน</button>
+        <button id="btn-new-group" class="btn btn-primary" type="button">+ สร้างกลุ่ม</button>
+      </div>
+
+      <div class="sidebar-search">
+        <input id="room-search" class="input" type="text" placeholder="ค้นหาแชตหรือเพื่อน..." />
+      </div>
+
+      <div class="sidebar-tabs">
+        <div class="seg-tabs">
+          <button id="tab-chats" type="button" class="active">แชต</button>
+          <button id="tab-friends" type="button">เพื่อน</button>
+        </div>
+      </div>
+
+      <div id="list-container"></div>
+    </aside>
+
+    <main id="chat-main">
+      <div id="chat-empty">
+        <p style="font-size:15px;color:var(--text);">เลือกห้องแชตเพื่อเริ่มสนทนา</p>
+        <p style="font-size:12px;">กด <b>Esc 2 ครั้ง</b> เพื่อซ่อนกลับหน้าแรกทันที</p>
+      </div>
+
+      <div id="chat-header" class="hidden">
+        <button id="btn-back-list" class="icon-btn" title="กลับ">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div id="room-avatar" class="avatar">?</div>
+        <div class="room-meta">
+          <div id="room-title" class="title">-</div>
+          <div id="room-subtitle" class="subtitle">-</div>
+        </div>
+        <button id="btn-room-info" class="icon-btn" title="สมาชิก / ข้อมูลห้อง">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+      </div>
+
+      <div id="messages" class="hidden"></div>
+
+      <div id="drop-overlay" class="hidden">วางรูปภาพหรือไฟล์เพื่อส่ง</div>
+
+      <div id="pending-bar" class="hidden">
+        <img id="pending-thumb" class="hidden" alt="" />
+        <div id="pending-name"></div>
+        <button id="btn-cancel-pending" class="icon-btn danger" type="button" title="ยกเลิกไฟล์">✕</button>
+      </div>
+
+      <form id="composer" class="hidden">
+        <input id="file-input" type="file" class="hidden" accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.csv,.zip,.json" />
+        <button id="btn-attach" class="icon-btn" type="button" title="แนบรูปหรือไฟล์">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <textarea id="msg-input" rows="1" placeholder="พิมพ์ข้อความ... (วางรูปด้วย Ctrl+V ได้)"></textarea>
+        <button id="btn-send" class="btn btn-primary" type="submit">ส่ง</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- ================= 4. MODALS ================= -->
+  <div id="modal-backdrop" class="hidden">
+    <!-- Add Friend -->
+    <div id="modal-friend" class="modal hidden">
+      <div class="modal-head">
+        <h3>เพิ่มเพื่อนด้วยอีเมล</h3>
+        <button class="icon-btn modal-close" type="button">✕</button>
+      </div>
+      <div class="field">
+        <label for="friend-email-input">อีเมลที่อีกฝ่ายลงทะเบียนไว้</label>
+        <input id="friend-email-input" class="input" type="email" placeholder="friend@example.com" />
+      </div>
+      <div id="friend-status" class="status-msg"></div>
+      <button id="btn-friend-submit" class="btn btn-primary btn-full" type="button">เพิ่มเพื่อนและเปิดแชต</button>
+    </div>
+
+    <!-- Create Group -->
+    <div id="modal-group" class="modal hidden">
+      <div class="modal-head">
+        <h3>สร้างกลุ่มแชต</h3>
+        <button class="icon-btn modal-close" type="button">✕</button>
+      </div>
+      <div class="field">
+        <label for="group-name-input">ชื่อกลุ่ม</label>
+        <input id="group-name-input" class="input" type="text" placeholder="เช่น ห้องนัดคุย" maxlength="50" />
+      </div>
+      <div class="field">
+        <label>เลือกจากรายชื่อเพื่อน</label>
+        <div id="group-friends-pick" class="check-list"></div>
+      </div>
+      <div class="field">
+        <label for="group-extra-emails">หรือเพิ่มอีเมลอื่น (คั่นด้วยจุลภาค ,)</label>
+        <input id="group-extra-emails" class="input" type="text" placeholder="a@mail.com, b@mail.com" />
+      </div>
+      <div id="group-status" class="status-msg"></div>
+      <button id="btn-group-submit" class="btn btn-primary btn-full" type="button">สร้างกลุ่ม</button>
+    </div>
+
+    <!-- Room Info / Invite -->
+    <div id="modal-room-info" class="modal hidden">
+      <div class="modal-head">
+        <h3 id="info-room-name">ข้อมูลห้อง</h3>
+        <button class="icon-btn modal-close" type="button">✕</button>
+      </div>
+      <p id="info-room-type" class="helper" style="margin-bottom:10px;"></p>
+      <div id="info-members-list" class="check-list" style="max-height:200px;"></div>
+      <div id="info-invite-wrap">
+        <hr class="divider" />
+        <div class="field">
+          <label for="info-invite-email">เชิญสมาชิกเพิ่มด้วยอีเมล</label>
+          <input id="info-invite-email" class="input" type="email" placeholder="member@example.com" />
+        </div>
+        <div id="info-status" class="status-msg"></div>
+        <button id="btn-invite-submit" class="btn btn-primary btn-full" type="button">เชิญเข้ากลุ่ม</button>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-head">
+        <h3>ตั้งค่าหน้าพราง & แจ้งเตือนอีเมล</h3>
+        <button class="icon-btn modal-close" type="button">✕</button>
+      </div>
+
+      <div class="field">
+        <label for="set-cover-mode">หน้าแรกพรางตัว (Stealth Cover)</label>
+        <select id="set-cover-mode" class="input">
+          <option value="blank">หน้าขาวโล่งเปล่าๆ</option>
+          <option value="scenic">ภาพทิวทัศน์กลางคืน (SVG)</option>
+          <option value="404">หน้า 404 Not Found</option>
+        </select>
+        <p class="helper">ปลดล็อก: แตะมุมขวาล่าง 5 ครั้งภายใน 2.5 วิ หรือกด Ctrl+Shift+L | ล็อกกลับ: กด Esc 2 ครั้ง</p>
+      </div>
+
+      <hr class="divider" />
+
+      <label class="checkbox-line">
+        <input id="set-notify-enabled" type="checkbox" />
+        <span>เปิดแจ้งเตือนไปที่อีเมลผู้รับเมื่อส่งข้อความ</span>
+      </label>
+
+      <div class="field">
+        <label for="set-notify-provider">ช่องทางส่งอีเมล</label>
+        <select id="set-notify-provider" class="input">
+          <option value="gas">Google Apps Script Web App (แนะนำ / ฟรี)</option>
+          <option value="emailjs">EmailJS REST API</option>
+        </select>
+      </div>
+
+      <div id="wrap-gas" class="field">
+        <label for="set-gas-url">Apps Script Web App URL</label>
+        <input id="set-gas-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div id="wrap-ejs" class="hidden">
+        <div class="field">
+          <label for="set-ejs-service">EmailJS Service ID</label>
+          <input id="set-ejs-service" class="input" type="text" placeholder="service_xxxxxx" />
+        </div>
+        <div class="field">
+          <label for="set-ejs-template">EmailJS Template ID</label>
+          <input id="set-ejs-template" class="input" type="text" placeholder="template_xxxxxx" />
+        </div>
+        <div class="field">
+          <label for="set-ejs-key">EmailJS Public Key</label>
+          <input id="set-ejs-key" class="input" type="text" placeholder="xxxxxxxxxxxxxxx" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="set-notify-subject">หัวข้ออีเมลแบบพราง</label>
+        <input id="set-notify-subject" class="input" type="text" placeholder="อัปเดตเอกสารประจำวัน" />
+      </div>
+
+      <div class="field">
+        <label for="set-notify-body">เนื้อหาอีเมลแบบพราง (ไม่เปิดเผยข้อความแชต)</label>
+        <input id="set-notify-body" class="input" type="text" placeholder="มีรายการแจ้งเตือนใหม่ในระบบ กรุณาตรวจสอบ" />
+      </div>
+
+      <div class="field">
+        <label for="set-notify-cooldown">เว้นระยะแจ้งเตือนต่อห้อง (วินาที)</label>
+        <input id="set-notify-cooldown" class="input" type="number" min="0" max="3600" />
+      </div>
+
+      <div id="settings-status" class="status-msg"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btn-test-notify" class="btn btn-ghost" style="flex:1;" type="button">ทดสอบส่งอีเมล</button>
+        <button id="btn-save-settings" class="btn btn-primary" style="flex:1;" type="button">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5. LIGHTBOX & TOAST ================= -->
+  <div id="lightbox" class="hidden">
+    <img id="lightbox-img" alt="" />
+  </div>
+  <div id="toast" class="hidden"></div>
+
+  <!-- ================= 6. APPLICATION SCRIPT ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      updateProfile,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      arrayUnion
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    /* ==============================================================
+       1) ตั้งค่า Firebase (วางค่าจาก Firebase Console เพื่อใช้ออนไลน์ข้ามเครื่อง)
+          หากเว้นว่างไว้ เว็บจะทำงานเป็น Local Demo Mode อัตโนมัติ
+       ============================================================== */
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    /* ==============================================================
+       2) ค่าเริ่มต้นสำหรับการแจ้งเตือนทางอีเมล (แก้ตรงนี้เพื่อให้ทุกคนใช้ได้เลย)
+       ============================================================== */
+    const DEFAULT_PREFS = {
+      coverMode: "blank", // "blank" | "scenic" | "404"
+      notifyEnabled: false,
+      notifyProvider: "gas", // "gas" | "emailjs"
+      gasUrl: "",
+      ejsService: "",
+      ejsTemplate: "",
+      ejsKey: "",
+      notifySubject: "อัปเดตเอกสารประจำวัน",
+      notifyBody: "มีรายการแจ้งเตือนใหม่ในระบบ กรุณาตรวจสอบ",
+      notifyCooldown: 30
+    };
+
+    /* ==============================================================
+       STORAGE KEYS & CONSTANTS
+       ============================================================== */
+    const PREFS_KEY = "sc_prefs_v1";
+    const LOCAL_DB_KEY = "sc_local_db_v1";
+    const LOCAL_SESSION_KEY = "sc_local_sess_v1";
+    const MAX_IMAGE_DATA_BYTES = 650 * 1024;
+    const MAX_FILE_RAW_BYTES = 450 * 1024;
+
+    const isCloud = Boolean(
+      FIREBASE_CONFIG.apiKey &&
+      FIREBASE_CONFIG.projectId &&
+      !FIREBASE_CONFIG.apiKey.startsWith("YOUR_")
+    );
+
+    let fbApp = null, auth = null, db = null;
+    if (isCloud) {
+      fbApp = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(fbApp);
+      db = getFirestore(fbApp);
+    }
+
+    /* ==============================================================
+       STATE
+       ============================================================== */
+    const state = {
+      prefs: loadPrefs(),
+      unlocked: false,
+      authTab: "login",
+      sidebarTab: "chats",
+      user: null,          // { uid, emailLower, displayName, friends: [] }
+      rooms: [],           // array of room objects
+      activeRoomId: null,
+      messages: [],
+      pendingAttachment: null, // { type: 'image'|'file', dataUrl, fileName, fileSize }
+      lastNotified: {},    // { [roomId]: timestamp }
+      unsubUser: null,
+      unsubRooms: null,
+      unsubMessages: null
+    };
+
+    /* ==============================================================
+       DOM HELPERS
+       ============================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeDataUrl(url, prefix = "data:") {
+      return typeof url === "string" && url.startsWith(prefix) ? url : "";
+    }
+
+    function toMillis(ts) {
+      if (!ts) return 0;
+      if (typeof ts === "number") return ts;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      return 0;
+    }
+
+    function formatTime(ts) {
+      const ms = toMillis(ts);
+      if (!ms) return "";
+      const d = new Date(ms);
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      if (sameDay) {
+        return d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+      }
+      return d.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
+    }
+
+    function nameFromEmail(email) {
+      return String(email || "user").split("@")[0];
+    }
+
+    function initials(name) {
+      const clean = String(name || "?").trim();
+      return clean ? clean.slice(0, 2) : "?";
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function loadPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        return { ...DEFAULT_PREFS, ...saved };
+      } catch {
+        return { ...DEFAULT_PREFS };
+      }
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(state.prefs));
+    }
+
+    /* ==============================================================
+       LOCAL DEMO DATABASE (when FIREBASE_CONFIG is empty)
+       ============================================================== */
+    function loadLocalDB() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || "{}");
+        return {
+          users: Array.isArray(raw.users) ? raw.users : [],
+          rooms: Array.isArray(raw.rooms) ? raw.rooms : [],
+          messages: raw.messages && typeof raw.messages === "object" ? raw.messages : {}
+        };
+      } catch {
+        return { users: [], rooms: [], messages: {} };
+      }
+    }
+
+    function saveLocalDB(ldb) {
+      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(ldb));
+    }
+
+    function genId(prefix = "id") {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function hashLocalPass(p) {
+      // Simple obfuscation for local demo only
+      return btoa(unescape(encodeURIComponent(p)));
+    }
+
+    /* ==============================================================
+       STEALTH COVER & UNLOCK / PANIC LOCK
+       ============================================================== */
+    function applyCoverMode() {
+      $("cover-blank").classList.toggle("hidden", state.prefs.coverMode !== "blank");
+      $("cover-scenic").classList.toggle("hidden", state.prefs.coverMode !== "scenic");
+      $("cover-404").classList.toggle("hidden", state.prefs.coverMode !== "404");
+
+      if (state.prefs.coverMode === "404") {
+        document.title = "404 Not Found";
+      } else {
+        document.title = "Document";
+      }
+    }
+
+    function lockToCover() {
+      state.unlocked = false;
+      closeAllModals();
+      $("lightbox").classList.add("hidden");
+      $("cover-view").classList.remove("hidden");
+      $("auth-view").classList.add("hidden");
+      $("app-view").classList.add("hidden");
+      applyCoverMode();
+    }
+
+    function unlockScreen() {
+      state.unlocked = true;
+      $("cover-view").classList.add("hidden");
+      document.title = "Workspace";
+      if (state.user) {
+        $("auth-view").classList.add("hidden");
+        $("app-view").classList.remove("hidden");
+        renderSidebarHeader();
+        renderSidebarList();
+      } else {
+        $("app-view").classList.add("hidden");
+        $("auth-view").classList.remove("hidden");
+      }
+    }
+
+    let tapTimes = [];
+    $("stealth-trigger").addEventListener("pointerdown", () => {
+      const now = Date.now();
+      tapTimes = tapTimes.filter((t) => now - t < 2500);
+      tapTimes.push(now);
+      if (tapTimes.length >= 5) {
+        tapTimes = [];
+        unlockScreen();
+      }
+    });
+
+    let lastEsc = 0;
+    document.addEventListener("keydown", (e) => {
+      // Ctrl+Shift+L (or Cmd+Shift+L) unlocks or locks
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        if (state.unlocked) lockToCover();
+        else unlockScreen();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (!$("lightbox").classList.contains("hidden")) {
+          $("lightbox").classList.add("hidden");
+          return;
+        }
+        if (!$("modal-backdrop").classList.contains("hidden")) {
+          closeAllModals();
+          return;
+        }
+        if (state.unlocked) {
+          const now = Date.now();
+          if (now - lastEsc < 600) {
+            lastEsc = 0;
+            lockToCover();
+          } else {
+            lastEsc = now;
+          }
+        }
+      }
+    });
+
+    $("btn-lock").addEventListener("click", lockToCover);
+    $("auth-back-cover").addEventListener("click", lockToCover);
+
+    /* ==============================================================
+       MODE BADGES
+       ============================================================== */
+    function updateModeBadges() {
+      const textAuth = isCloud ? "Cloud (Firebase)" : "Local Demo";
+      const textSide = isCloud ? "Cloud" : "Local";
+      const cls = isCloud ? "pill cloud" : "pill local";
+      $("auth-mode-badge").textContent = textAuth;
+      $("auth-mode-badge").className = cls;
+      $("mode-pill").textContent = textSide;
+      $("mode-pill").className = cls;
+    }
+
+    /* ==============================================================
+       AUTH LOGIC
+       ============================================================== */
+    function setAuthTab(tab) {
+      state.authTab = tab;
+      document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.authTab === tab);
+      });
+      const isReg = tab === "register";
+      $("auth-title").textContent = isReg ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
+      $("auth-submit").textContent = isReg ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
+      $("auth-name-wrap").classList.toggle("hidden", !isReg);
+      $("auth-reset-btn").classList.toggle("hidden", isReg);
+      $("auth-error").textContent = "";
+      $("auth-error").classList.remove("ok");
+    }
+
+    document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
+    });
+
+    $("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("auth-email").value.trim().toLowerCase();
+      const password = $("auth-password").value;
+      const displayName = $("auth-name").value.trim() || nameFromEmail(email);
+      const errEl = $("auth-error");
+      errEl.textContent = "";
+      errEl.classList.remove("ok");
+
+      $("auth-submit").disabled = true;
+      try {
+        if (isCloud) {
+          if (state.authTab === "register") {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(cred.user, { displayName });
+            await setDoc(doc(db, "users", cred.user.uid), {
+              uid: cred.user.uid,
+              emailLower: email,
+              displayName,
+              friends: [],
+              createdAt: serverTimestamp()
+            });
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+          }
+        } else {
+          const ldb = loadLocalDB();
+          if (state.authTab === "register") {
+            if (ldb.users.some((u) => u.emailLower === email)) {
+              throw new Error("อีเมลนี้ถูกสมัครไว้แล้วในเครื่องนี้");
+            }
+            const newUser = {
+              uid: genId("u"),
+              emailLower: email,
+              displayName,
+              passwordHash: hashLocalPass(password),
+              friends: []
+            };
+            ldb.users.push(newUser);
+            saveLocalDB(ldb);
+            localStorage.setItem(LOCAL_SESSION_KEY, newUser.uid);
+            enterSignedInLocal(newUser);
+          } else {
+            const found = ldb.users.find((u) => u.emailLower === email);
+            if (!found || found.passwordHash !== hashLocalPass(password)) {
+              throw new Error("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+            }
+            localStorage.setItem(LOCAL_SESSION_KEY, found.uid);
+            enterSignedInLocal(found);
+          }
+        }
+        $("auth-password").value = "";
+      } catch (err) {
+        errEl.textContent = humanAuthError(err);
+      } finally {
+        $("auth-submit").disabled = false;
+      }
+    });
+
+    $("auth-reset-btn").addEventListener("click", async () => {
+      const email = $("auth-email").value.trim().toLowerCase();
+      const errEl = $("auth-error");
+      errEl.classList.remove("ok");
+      if (!email) {
+        errEl.textContent = "กรุณากรอกอีเมลก่อนกดลืมรหัสผ่าน";
+        return;
+      }
+      if (!isCloud) {
+        errEl.textContent = "โหมด Local Demo ไม่รองรับส่งอีเมลรีเซ็ตรหัสผ่าน";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        errEl.classList.add("ok");
+        errEl.textContent = "ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลแล้ว";
+      } catch (err) {
+        errEl.textContent = humanAuthError(err);
+      }
+    });
+
+    function humanAuthError(err) {
+      const code = err?.code || "";
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+        return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+      }
+      if (code.includes("email-already-in-use")) return "อีเมลนี้มีบัญชีอยู่แล้ว";
+      if (code.includes("weak-password")) return "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร";
+      if (code.includes("invalid-email")) return "รูปแบบอีเมลไม่ถูกต้อง";
+      if (code.includes("too-many-requests")) return "ลองผิดหลายครั้งเกินไป กรุณารอสักครู่";
+      return err?.message || "เกิดข้อผิดพลาด";
+    }
+
+    function clearSubscriptions() {
+      if (state.unsubUser) { state.unsubUser(); state.unsubUser = null; }
+      if (state.unsubRooms) { state.unsubRooms(); state.unsubRooms = null; }
+      if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
+    }
+
+    function resetSessionUI() {
+      clearSubscriptions();
+      state.user = null;
+      state.rooms = [];
+      state.activeRoomId = null;
+      state.messages = [];
+      state.pendingAttachment = null;
+      $("app-view").classList.remove("in-chat");
+      renderActiveRoomView();
+      if (state.unlocked) {
+        $("app-view").classList.add("hidden");
+        $("auth-view").classList.remove("hidden");
+      }
+    }
+
+    $("btn-logout").addEventListener("click", async () => {
+      if (isCloud) {
+        await signOut(auth);
+      } else {
+        localStorage.removeItem(LOCAL_SESSION_KEY);
+        resetSessionUI();
+      }
+    });
+
+    /* ================= SESSION BOOTSTRAP ================= */
+    function enterSignedInLocal(userObj) {
+      state.user = {
+        uid: userObj.uid,
+        emailLower: userObj.emailLower,
+        displayName: userObj.displayName || nameFromEmail(userObj.emailLower),
+        friends: Array.isArray(userObj.friends) ? userObj.friends : []
+      };
+      refreshLocalRooms();
+      if (state.unlocked) {
+        $("auth-view").classList.add("hidden");
+        $("app-view").classList.remove("hidden");
+      }
+      renderSidebarHeader();
+      renderSidebarList();
+      renderActiveRoomView();
+    }
+
+    function refreshLocalRooms() {
+      if (!state.user) return;
+      const ldb = loadLocalDB();
+      const freshMe = ldb.users.find((u) => u.uid === state.user.uid);
+      if (freshMe) {
+        state.user.friends = Array.isArray(freshMe.friends) ? freshMe.friends : [];
+      }
+      state.rooms = ldb.rooms
+        .filter((r) => Array.isArray(r.members) && r.members.includes(state.user.uid))
+        .sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+      renderSidebarList();
+      if (state.activeRoomId) {
+        state.messages = (ldb.messages[state.activeRoomId] || []).slice();
+        renderMessages(false);
+      }
+    }
+
+    if (isCloud) {
+      onAuthStateChanged(auth, async (fbUser) => {
+        clearSubscriptions();
+        if (!fbUser) {
+          resetSessionUI();
+          return;
+        }
+        const emailLower = (fbUser.email || "").toLowerCase();
+        const userRef = doc(db, "users", fbUser.uid);
+
+        // Ensure profile doc exists
+        const snap = await getDoc(userRef);
+        const fallbackName = fbUser.displayName || nameFromEmail(emailLower);
+        if (!snap.exists()) {
+          await setDoc(userRef, {
+            uid: fbUser.uid,
+            emailLower,
+            displayName: fallbackName,
+            friends: [],
+            createdAt: serverTimestamp()
+          });
+        }
+
+        state.user = {
+          uid: fbUser.uid,
+          emailLower,
+          displayName: snap.exists() ? (snap.data().displayName || fallbackName) : fallbackName,
+          friends: snap.exists() && Array.isArray(snap.data().friends) ? snap.data().friends : []
+        };
+
+        if (state.unlocked) {
+          $("auth-view").classList.add("hidden");
+          $("app-view").classList.remove("hidden");
+        }
+        renderSidebarHeader();
+
+        // Watch own user profile (friends list updates)
+        state.unsubUser = onSnapshot(userRef, (d) => {
+          if (!d.exists()) return;
+          const data = d.data();
+          state.user.displayName = data.displayName || fallbackName;
+          state.user.friends = Array.isArray(data.friends) ? data.friends : [];
+          renderSidebarHeader();
+          if (state.sidebarTab === "friends") renderSidebarList();
+        }, (err) => console.warn(err));
+
+        // Watch rooms (no orderBy to avoid composite index requirement)
+        const rq = query(collection(db, "rooms"), where("members", "array-contains", fbUser.uid));
+        state.unsubRooms = onSnapshot(rq, (qs) => {
+          const arr = [];
+          qs.forEach((docSnap) => arr.push({ id: docSnap.id, ...docSnap.data() }));
+          arr.sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+          state.rooms = arr;
+          renderSidebarList();
+          if (state.activeRoomId) renderRoomHeader();
+        }, (err) => {
+          showToast("อ่านรายการห้องไม่ได้ — ตรวจสอบ Firestore Rules");
+          console.error(err);
+        });
+      });
+    } else {
+      const savedUid = localStorage.getItem(LOCAL_SESSION_KEY);
+      if (savedUid) {
+        const ldb = loadLocalDB();
+        const found = ldb.users.find((u) => u.uid === savedUid);
+        if (found) enterSignedInLocal(found);
+      }
+      window.addEventListener("storage", (e) => {
+        if (e.key === LOCAL_DB_KEY && state.user) refreshLocalRooms();
+      });
+    }
+
+    /* ==============================================================
+       SIDEBAR RENDERING
+       ============================================================== */
+    function renderSidebarHeader() {
+      if (!state.user) return;
+      $("me-name").textContent = state.user.displayName;
+      $("me-email").textContent = state.user.emailLower;
+    }
+
+    $("tab-chats").addEventListener("click", () => {
+      state.sidebarTab = "chats";
+      $("tab-chats").classList.add("active");
+      $("tab-friends").classList.remove("active");
+      renderSidebarList();
+    });
+
+    $("tab-friends").addEventListener("click", () => {
+      state.sidebarTab = "friends";
+      $("tab-friends").classList.add("active");
+      $("tab-chats").classList.remove("active");
+      renderSidebarList();
+    });
+
+    $("room-search").addEventListener("input", renderSidebarList);
+
+    function getRoomDisplay(room) {
+      if (room.type === "group") {
+        return {
+          title: room.name || "กลุ่มแชต",
+          isGroup: true,
+          sub: room.lastMessage || `${(room.members || []).length} สมาชิก`
+        };
+      }
+      const otherUid = (room.members || []).find((uid) => uid !== state.user?.uid);
+      const meta = (room.memberMap && otherUid && room.memberMap[otherUid]) || null;
+      const otherEmail = (room.memberEmails || []).find((e) => e !== state.user?.emailLower) || "";
+      const title = meta?.displayName || (otherEmail ? nameFromEmail(otherEmail) : "แชตส่วนตัว");
+      return {
+        title,
+        isGroup: false,
+        sub: room.lastMessage || otherEmail || "เริ่มบทสนทนา"
+      };
+    }
+
+    function renderSidebarList() {
+      const box = $("list-container");
+      const q = $("room-search").value.trim().toLowerCase();
+
+      if (state.sidebarTab === "friends") {
+        const friends = (state.user?.friends || []).filter((f) => {
+          if (!q) return true;
+          return (f.displayName || "").toLowerCase().includes(q) || (f.email || "").toLowerCase().includes(q);
+        });
+        if (!friends.length) {
+          box.innerHTML = `<div class="empty-note">ยังไม่มีเพื่อนในรายการ<br/>กดปุ่ม <b>+ เพิ่มเพื่อน</b> เพื่อเพิ่มด้วยอีเมล</div>`;
+          return;
+        }
+        box.innerHTML = friends.map((f) => `
+          <div class="list-item" data-friend-uid="${escapeHtml(f.uid)}">
+            <div class="avatar">${escapeHtml(initials(f.displayName || f.email))}</div>
+            <div class="item-body">
+              <div class="item-top">
+                <div class="item-title">${escapeHtml(f.displayName || nameFromEmail(f.email))}</div>
+              </div>
+              <div class="item-sub">${escapeHtml(f.email)}</div>
+            </div>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const rooms = state.rooms.filter((r) => {
+        if (!q) return true;
+        const info = getRoomDisplay(r);
+        return info.title.toLowerCase().includes(q) || (r.memberEmails || []).some((e) => e.includes(q));
+      });
+
+      if (!rooms.length) {
+        box.innerHTML = `<div class="empty-note">ยังไม่มีห้องแชต<br/>กด <b>+ เพิ่มเพื่อน</b> หรือ <b>+ สร้างกลุ่ม</b></div>`;
+        return;
+      }
+
+      box.innerHTML = rooms.map((r) => {
+        const info = getRoomDisplay(r);
+        const activeCls = r.id === state.activeRoomId ? "active" : "";
+        return `
+          <div class="list-item ${activeCls}" data-room-id="${escapeHtml(r.id)}">
+            <div class="avatar ${info.isGroup ? "group" : ""}">${escapeHtml(initials(info.title))}</div>
+            <div class="item-body">
+              <div class="item-top">
+                <div class="item-title">${escapeHtml(info.title)}</div>
+                <div class="item-time">${escapeHtml(formatTime(r.updatedAt))}</div>
+              </div>
+              <div class="item-sub">${escapeHtml(info.sub)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    $("list-container").addEventListener("click", async (e) => {
+      const roomEl = e.target.closest("[data-room-id]");
+      if (roomEl) {
+        openRoom(roomEl.dataset.roomId);
+        return;
+      }
+      const friendEl = e.target.closest("[data-friend-uid]");
+      if (friendEl) {
+        const uid = friendEl.dataset.friendUid;
+        const friend = (state.user?.friends || []).find((f) => f.uid === uid);
+        if (friend) {
+          const roomId = await ensureDmRoom(friend);
+          openRoom(roomId);
+        }
+      }
+    });
+
+    /* ==============================================================
+       USER LOOKUP, FRIENDS, DM & GROUP ROOMS
+       ============================================================== */
+    async function findUserByEmail(email) {
+      const target = email.trim().toLowerCase();
+      if (isCloud) {
+        const uq = query(collection(db, "users"), where("emailLower", "==", target));
+        const snap = await getDocs(uq);
+        if (snap.empty) return null;
+        const d = snap.docs[0].data();
+        return { uid: d.uid, email: d.emailLower, displayName: d.displayName || nameFromEmail(d.emailLower) };
+      }
+      const ldb = loadLocalDB();
+      const found = ldb.users.find((u) => u.emailLower === target);
+      if (!found) return null;
+      return { uid: found.uid, email: found.emailLower, displayName: found.displayName || nameFromEmail(found.emailLower) };
+    }
+
+    async function saveFriendLocallyOrCloud(friendObj) {
+      const current = Array.isArray(state.user.friends) ? state.user.friends : [];
+      if (current.some((f) => f.uid === friendObj.uid)) return;
+      const updated = [...current, friendObj];
+      if (isCloud) {
+        await setDoc(doc(db, "users", state.user.uid), { friends: updated }, { merge: true });
+      } else {
+        const ldb = loadLocalDB();
+        const me = ldb.users.find((u) => u.uid === state.user.uid);
+        if (me) {
+          me.friends = updated;
+          saveLocalDB(ldb);
+        }
+      }
+      state.user.friends = updated;
+    }
+
+    async function ensureDmRoom(otherUser) {
+      const pair = [state.user.uid, otherUser.uid].sort();
+      const dmId = `dm_${pair[0]}_${pair[1]}`;
+      const existing = state.rooms.find((r) => r.id === dmId);
+      if (existing) return dmId;
+
+      const memberMap = {
+        [state.user.uid]: { displayName: state.user.displayName, email: state.user.emailLower },
+        [otherUser.uid]: { displayName: otherUser.displayName, email: otherUser.email }
+      };
+
+      if (isCloud) {
+        const ref = doc(db, "rooms", dmId);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          await setDoc(ref, {
+            type: "dm",
+            name: "",
+            members: pair,
+            memberEmails: Array.from(new Set([state.user.emailLower, otherUser.email])),
+            memberMap,
+            lastMessage: "",
+            createdBy: state.user.uid,
+            updatedAt: serverTimestamp()
+          });
+        }
+      } else {
+        const ldb = loadLocalDB();
+        if (!ldb.rooms.some((r) => r.id === dmId)) {
+          ldb.rooms.push({
+            id: dmId,
+            type: "dm",
+            name: "",
+            members: pair,
+            memberEmails: Array.from(new Set([state.user.emailLower, otherUser.email])),
+            memberMap,
+            lastMessage: "",
+            createdBy: state.user.uid,
+            updatedAt: Date.now()
+          });
+          saveLocalDB(ldb);
+        }
+        refreshLocalRooms();
+      }
+      return dmId;
+    }
+
+    /* ==============================================================
+       OPEN ROOM & MESSAGES
+       ============================================================== */
+    function openRoom(roomId) {
+      state.activeRoomId = roomId;
+      state.pendingAttachment = null;
+      renderPendingAttachment();
+      $("app-view").classList.add("in-chat");
+      renderSidebarList();
+      renderActiveRoomView();
+
+      if (state.unsubMessages) {
+        state.unsubMessages();
+        state.unsubMessages = null;
+      }
+
+      if (isCloud) {
+        const mq = query(collection(db, "rooms", roomId, "messages"), orderBy("createdAt", "asc"));
+        state.unsubMessages = onSnapshot(mq, (qs) => {
+          const list = [];
+          qs.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          state.messages = list;
+          renderMessages(true);
+        }, (err) => {
+          showToast("ไม่สามารถโหลดข้อความได้");
+          console.error(err);
+        });
+      } else {
+        const ldb = loadLocalDB();
+        state.messages = (ldb.messages[roomId] || []).slice();
+        renderMessages(true);
+      }
+    }
+
+    $("btn-back-list").addEventListener("click", () => {
+      $("app-view").classList.remove("in-chat");
+    });
+
+    function renderActiveRoomView() {
+      const hasRoom = Boolean(state.activeRoomId && state.rooms.some((r) => r.id === state.activeRoomId));
+      $("chat-empty").classList.toggle("hidden", hasRoom);
+      $("chat-header").classList.toggle("hidden", !hasRoom);
+      $("messages").classList.toggle("hidden", !hasRoom);
+      $("composer").classList.toggle("hidden", !hasRoom);
+      if (hasRoom) renderRoomHeader();
+    }
+
+    function renderRoomHeader() {
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!room) return;
+      const info = getRoomDisplay(room);
+      $("room-avatar").textContent = initials(info.title);
+      $("room-avatar").className = info.isGroup ? "avatar group" : "avatar";
+      $("room-title").textContent = info.title;
+      $("room-subtitle").textContent = info.isGroup
+        ? `กลุ่ม · ${(room.members || []).length} คน`
+        : (room.memberEmails || []).find((e) => e !== state.user?.emailLower) || "แชตส่วนตัว";
+    }
+
+    function renderMessages(forceScroll) {
+      const box = $("messages");
+      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      const isGroup = room?.type === "group";
+
+      if (!state.messages.length) {
+        box.innerHTML = `<div class="empty-note">ยังไม่มีข้อความ เริ่มทักทายได้เลย</div>`;
+        return;
+      }
+
+      box.innerHTML = state.messages.map((m) => {
+        const mine = m.senderId === state.user?.uid;
+        let mediaHtml = "";
+        if (m.imageData) {
+          const src = safeDataUrl(m.imageData, "data:image/");
+          if (src) mediaHtml += `<img class="msg-image" src="${src}" alt="image" data-zoom="1" />`;
+        }
+        if (m.fileData && m.fileName) {
+          const href = safeDataUrl(m.fileData, "data:");
+          if (href) {
+            mediaHtml += `<a class="msg-file" href="${href}" download="${escapeHtml(m.fileName)}">📎 ${escapeHtml(m.fileName)} ${m.fileSize ? `(${escapeHtml(formatBytes(m.fileSize))})` : ""}</a>`;
+          }
+        }
+        const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : "";
+        const senderLabel = (!mine && isGroup) ? `<div class="msg-sender">${escapeHtml(m.senderName || "สมาชิก")}</div>` : "";
+        const delBtn = mine ? `<button class="msg-del" type="button" data-del-msg="${escapeHtml(m.id)}" title="ลบข้อความ">🗑</button>` : "";
+
+        return `
+          <div class="msg-row ${mine ? "mine" : ""}">
+            ${senderLabel}
+            <div class="msg-wrap">
+              <div class="bubble">${mediaHtml}${textHtml}</div>
+              ${delBtn}
+            </div>
+            <div class="msg-time">${escapeHtml(formatTime(m.createdAt))}</div>
+          </div>
+        `;
+      }).join("");
+
+      if (forceScroll || nearBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    $("messages").addEventListener("click", async (e) => {
+      const img = e.target.closest("img[data-zoom]");
+      if (img) {
+        $("lightbox-img").src = img.src;
+        $("lightbox").classList.remove("hidden");
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-msg]");
+      if (delBtn && state.activeRoomId) {
+        const msgId = delBtn.dataset.delMsg;
+        if (!confirm("ต้องการลบข้อความนี้หรือไม่?")) return;
+        try {
+          if (isCloud) {
+            await deleteDoc(doc(db, "rooms", state.activeRoomId, "messages", msgId));
+          } else {
+            const ldb = loadLocalDB();
+            const arr = ldb.messages[state.activeRoomId] || [];
+            ldb.messages[state.activeRoomId] = arr.filter((m) => m.id !== msgId);
+            saveLocalDB(ldb);
+            refreshLocalRooms();
+          }
+        } catch {
+          showToast("ลบข้อความไม่สำเร็จ");
+        }
+      }
+    });
+
+    $("lightbox").addEventListener("click", () => $("lightbox").classList.add("hidden"));
+
+    /* ==============================================================
+       ATTACHMENTS: PICK, PASTE, DRAG & DROP + CANVAS COMPRESSION
+       ============================================================== */
+    function renderPendingAttachment() {
+      const p = state.pendingAttachment;
+      $("pending-bar").classList.toggle("hidden", !p);
+      if (!p) return;
+      if (p.type === "image") {
+        $("pending-thumb").src = p.dataUrl;
+        $("pending-thumb").classList.remove("hidden");
+        $("pending-name").textContent = `${p.fileName} (${formatBytes(p.dataUrl.length * 0.75)})`;
+      } else {
+        $("pending-thumb").classList.add("hidden");
+        $("pending-name").textContent = `📎 ${p.fileName} (${formatBytes(p.fileSize)})`;
+      }
+    }
+
+    async function compressImageFile(file) {
+      const dataUrlRaw = await readFileAsDataUrl(file);
+      const img = await loadImage(dataUrlRaw);
+      const maxDim = 1024;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      let out = canvas.toDataURL("image/jpeg", 0.72);
+      if (out.length > MAX_IMAGE_DATA_BYTES) {
+        out = canvas.toDataURL("image/jpeg", 0.48);
+      }
+      if (out.length > MAX_IMAGE_DATA_BYTES) {
+        throw new Error("รูปภาพยังใหญ่เกินกำหนด (กรุณาเลือกรูปขนาดเล็กลง)");
+      }
+      return out;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("อ่านไฟล์ไม่สำเร็จ"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("โหลดรูปภาพไม่สำเร็จ"));
+        img.src = src;
+      });
+    }
+
+    async function handleSelectedFile(file) {
+      if (!file) return;
+      try {
+        if (file.type.startsWith("image/")) {
+          const dataUrl = await compressImageFile(file);
+          state.pendingAttachment = {
+            type: "image",
+            dataUrl,
+            fileName: file.name || "image.jpg",
+            fileSize: file.size
+          };
+        } else {
+          if (file.size > MAX_FILE_RAW_BYTES) {
+            showToast("ไฟล์แนบที่ไม่ใช่รูปภาพรองรับสูงสุด 450 KB");
+            return;
+          }
+          const dataUrl = await readFileAsDataUrl(file);
+          state.pendingAttachment = {
+            type: "file",
+            dataUrl,
+            fileName: file.name || "file",
+            fileSize: file.size
+          };
+        }
+        renderPendingAttachment();
+      } catch (err) {
+        showToast(err?.message || "แนบไฟล์ไม่สำเร็จ");
+      }
+    }
+
+    $("btn-attach").addEventListener("click", () => $("file-input").click());
+    $("file-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) handleSelectedFile(file);
+      e.target.value = "";
+    });
+    $("btn-cancel-pending").addEventListener("click", () => {
+      state.pendingAttachment = null;
+      renderPendingAttachment();
+    });
+
+    // Paste image (Ctrl+V)
+    document.addEventListener("paste", (e) => {
+      if (!state.unlocked || !state.activeRoomId) return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.kind === "file") {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            handleSelectedFile(file);
+            break;
+          }
+        }
+      }
+    });
+
+    // Drag & Drop
+    let dragCounter = 0;
+    const chatMain = $("chat-main");
+    chatMain.addEventListener("dragenter", (e) => {
+      if (!state.activeRoomId) return;
+      e.preventDefault();
+      dragCounter++;
+      $("drop-overlay").classList.remove("hidden");
+    });
+    chatMain.addEventListener("dragover", (e) => {
+      if (!state.activeRoomId) return;
+      e.preventDefault();
+    });
+    chatMain.addEventListener("dragleave", () => {
+      dragCounter = Math.max(0, dragCounter - 1);
+      if (dragCounter === 0) $("drop-overlay").classList.add("hidden");
+    });
+    chatMain.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      $("drop-overlay").classList.add("hidden");
+      if (!state.activeRoomId) return;
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleSelectedFile(file);
+    });
+
+    /* ==============================================================
+       SEND MESSAGE + EMAIL NOTIFICATION
+       ============================================================== */
+    $("msg-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        $("composer").requestSubmit();
+      }
+    });
+
+    $("composer").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.activeRoomId || !state.user) return;
+      const text = $("msg-input").value.trim();
+      const att = state.pendingAttachment;
+      if (!text && !att) return;
+
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      const preview = text || (att?.type === "image" ? "[รูปภาพ]" : `[ไฟล์] ${att?.fileName || ""}`);
+
+      const payload = {
+        senderId: state.user.uid,
+        senderName: state.user.displayName,
+        senderEmail: state.user.emailLower,
+        text,
+        imageData: att?.type === "image" ? att.dataUrl : "",
+        fileData: att?.type === "file" ? att.dataUrl : "",
+        fileName: att?.type === "file" ? att.fileName : "",
+        fileSize: att?.type === "file" ? att.fileSize : 0
+      };
+
+      $("btn-send").disabled = true;
+      try {
+        if (isCloud) {
+          await addDoc(collection(db, "rooms", state.activeRoomId, "messages"), {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
+          await updateDoc(doc(db, "rooms", state.activeRoomId), {
+            lastMessage: preview.slice(0, 80),
+            updatedAt: serverTimestamp()
+          }).catch(() => {});
+        } else {
+          const ldb = loadLocalDB();
+          if (!ldb.messages[state.activeRoomId]) ldb.messages[state.activeRoomId] = [];
+          ldb.messages[state.activeRoomId].push({
+            id: genId("m"),
+            ...payload,
+            createdAt: Date.now()
+          });
+          const lr = ldb.rooms.find((r) => r.id === state.activeRoomId);
+          if (lr) {
+            lr.lastMessage = preview.slice(0, 80);
+            lr.updatedAt = Date.now();
+          }
+          saveLocalDB(ldb);
+          refreshLocalRooms();
+        }
+
+        $("msg-input").value = "";
+        state.pendingAttachment = null;
+        renderPendingAttachment();
+
+        if (room) maybeNotifyRecipients(room);
+      } catch (err) {
+        showToast("ส่งข้อความไม่สำเร็จ");
+        console.error(err);
+      } finally {
+        $("btn-send").disabled = false;
+        $("msg-input").focus();
+      }
+    });
+
+    async function sendNotificationRequest(recipients, prefs) {
+      if (!recipients.length) return;
+      if (prefs.notifyProvider === "gas") {
+        if (!prefs.gasUrl) throw new Error("ยังไม่ได้ใส่ Apps Script Web App URL");
+        // text/plain + no-cors avoids CORS preflight error on Apps Script
+        await fetch(prefs.gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            to: recipients,
+            subject: prefs.notifySubject,
+            body: prefs.notifyBody
+          })
+        });
+      } else {
+        if (!prefs.ejsService || !prefs.ejsTemplate || !prefs.ejsKey) {
+          throw new Error("กรุณากรอกค่า EmailJS ให้ครบ");
+        }
+        for (const toEmail of recipients) {
+          const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              service_id: prefs.ejsService,
+              template_id: prefs.ejsTemplate,
+              user_id: prefs.ejsKey,
+              template_params: {
+                to_email: toEmail,
+                subject: prefs.notifySubject,
+                message: prefs.notifyBody
+              }
+            })
+          });
+          if (!res.ok) throw new Error("EmailJS ส่งไม่สำเร็จ");
+        }
+      }
+    }
+
+    function maybeNotifyRecipients(room) {
+      if (!state.prefs.notifyEnabled) return;
+      const now = Date.now();
+      const cooldownMs = Math.max(0, Number(state.prefs.notifyCooldown) || 0) * 1000;
+      const last = state.lastNotified[room.id] || 0;
+      if (now - last < cooldownMs) return;
+
+      const recipients = (room.memberEmails || []).filter((e) => e && e !== state.user?.emailLower);
+      if (!recipients.length) return;
+
+      state.lastNotified[room.id] = now;
+      sendNotificationRequest(recipients, state.prefs).catch((err) => {
+        console.warn("Notify failed:", err);
+      });
+    }
+
+    /* ==============================================================
+       MODALS LOGIC
+       ============================================================== */
+    function openModal(modalId) {
+      $("modal-backdrop").classList.remove("hidden");
+      document.querySelectorAll(".modal").forEach((m) => m.classList.add("hidden"));
+      $(modalId).classList.remove("hidden");
+    }
+
+    function closeAllModals() {
+      $("modal-backdrop").classList.add("hidden");
+      document.querySelectorAll(".modal").forEach((m) => m.classList.add("hidden"));
+    }
+
+    document.querySelectorAll(".modal-close").forEach((b) => b.addEventListener("click", closeAllModals));
+    $("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target === $("modal-backdrop")) closeAllModals();
+    });
+
+    /* --- Add Friend Modal --- */
+    $("btn-add-friend").addEventListener("click", () => {
+      $("friend-email-input").value = "";
+      $("friend-status").textContent = "";
+      $("friend-status").classList.remove("ok");
+      openModal("modal-friend");
+      $("friend-email-input").focus();
+    });
+
+    $("btn-friend-submit").addEventListener("click", async () => {
+      const email = $("friend-email-input").value.trim().toLowerCase();
+      const st = $("friend-status");
+      st.classList.remove("ok");
+      st.textContent = "";
+      if (!email) { st.textContent = "กรุณากรอกอีเมล"; return; }
+      if (email === state.user.emailLower) { st.textContent = "ไม่สามารถเพิ่มอีเมลตัวเองได้"; return; }
+
+      $("btn-friend-submit").disabled = true;
+      try {
+        const found = await findUserByEmail(email);
+        if (!found) {
+          st.textContent = "ยังไม่พบอีเมลนี้ในระบบ (ให้อีกฝ่ายสมัครก่อน)";
+          return;
+        }
+        await saveFriendLocallyOrCloud(found);
+        const roomId = await ensureDmRoom(found);
+        closeAllModals();
+        openRoom(roomId);
+        showToast(`เปิดแชตกับ ${found.displayName} แล้ว`);
+      } catch (err) {
+        st.textContent = err?.message || "เพิ่มเพื่อนไม่สำเร็จ";
+      } finally {
+        $("btn-friend-submit").disabled = false;
+      }
+    });
+
+    /* --- New Group Modal --- */
+    $("btn-new-group").addEventListener("click", () => {
+      $("group-name-input").value = "";
+      $("group-extra-emails").value = "";
+      $("group-status").textContent = "";
+      $("group-status").classList.remove("ok");
+
+      const friends = state.user?.friends || [];
+      $("group-friends-pick").innerHTML = friends.length
+        ? friends.map((f) => `
+            <label class="check-row">
+              <input type="checkbox" value="${escapeHtml(f.uid)}" data-email="${escapeHtml(f.email)}" data-name="${escapeHtml(f.displayName)}" />
+              <span>${escapeHtml(f.displayName)} <small style="color:var(--muted);">(${escapeHtml(f.email)})</small></span>
+            </label>
+          `).join("")
+        : `<div class="helper" style="padding:8px;">ยังไม่มีเพื่อนในรายการ สามารถกรอกอีเมลด้านล่างได้</div>`;
+
+      openModal("modal-group");
+      $("group-name-input").focus();
+    });
+
+    $("btn-group-submit").addEventListener("click", async () => {
+      const groupName = $("group-name-input").value.trim();
+      const st = $("group-status");
+      st.classList.remove("ok");
+      st.textContent = "";
+      if (!groupName) { st.textContent = "กรุณาตั้งชื่อกลุ่ม"; return; }
+
+      const memberMap = {
+        [state.user.uid]: { displayName: state.user.displayName, email: state.user.emailLower }
+      };
+      const memberSet = new Set([state.user.uid]);
+      const emailSet = new Set([state.user.emailLower]);
+
+      document.querySelectorAll("#group-friends-pick input:checked").forEach((chk) => {
+        memberSet.add(chk.value);
+        emailSet.add(chk.dataset.email);
+        memberMap[chk.value] = { displayName: chk.dataset.name, email: chk.dataset.email };
+      });
+
+      const extraRaw = $("group-extra-emails").value.trim();
+      const extraEmails = extraRaw ? extraRaw.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean) : [];
+
+      $("btn-group-submit").disabled = true;
+      try {
+        for (const em of extraEmails) {
+          const found = await findUserByEmail(em);
+          if (!found) {
+            st.textContent = `ยังไม่พบอีเมล ${em} ในระบบ`;
+            return;
+          }
+          memberSet.add(found.uid);
+          emailSet.add(found.email);
+          memberMap[found.uid] = { displayName: found.displayName, email: found.email };
+        }
+
+        const roomData = {
+          type: "group",
+          name: groupName,
+          members: Array.from(memberSet),
+          memberEmails: Array.from(emailSet),
+          memberMap,
+          lastMessage: "",
+          createdBy: state.user.uid
+        };
+
+        let newId;
+        if (isCloud) {
+          const ref = await addDoc(collection(db, "rooms"), {
+            ...roomData,
+            updatedAt: serverTimestamp()
+          });
+          newId = ref.id;
+        } else {
+          newId = genId("grp");
+          const ldb = loadLocalDB();
+          ldb.rooms.push({ id: newId, ...roomData, updatedAt: Date.now() });
+          saveLocalDB(ldb);
+          refreshLocalRooms();
+        }
+        closeAllModals();
+        openRoom(newId);
+        showToast(`สร้างกลุ่ม "${groupName}" แล้ว`);
+      } catch (err) {
+        st.textContent = err?.message || "สร้างกลุ่มไม่สำเร็จ";
+      } finally {
+        $("btn-group-submit").disabled = false;
+      }
+    });
+
+    /* --- Room Info / Invite Modal --- */
+    $("btn-room-info").addEventListener("click", () => {
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!room) return;
+      const info = getRoomDisplay(room);
+      $("info-room-name").textContent = info.title;
+      $("info-room-type").textContent = info.isGroup ? `กลุ่มแชต · ${(room.members || []).length} สมาชิก` : "แชตส่วนตัว";
+
+      const members = room.members || [];
+      $("info-members-list").innerHTML = members.map((uid) => {
+        const m = room.memberMap?.[uid] || {};
+        const dName = m.displayName || nameFromEmail(m.email || "user");
+        const email = m.email || "";
+        return `
+          <div class="member-row">
+            <div>
+              <div>${escapeHtml(dName)} ${uid === state.user.uid ? "(คุณ)" : ""}</div>
+              <small>${escapeHtml(email)}</small>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      $("info-invite-wrap").classList.toggle("hidden", !info.isGroup);
+      $("info-invite-email").value = "";
+      $("info-status").textContent = "";
+      $("info-status").classList.remove("ok");
+      openModal("modal-room-info");
+    });
+
+    $("btn-invite-submit").addEventListener("click", async () => {
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!room || room.type !== "group") return;
+      const email = $("info-invite-email").value.trim().toLowerCase();
+      const st = $("info-status");
+      st.classList.remove("ok");
+      st.textContent = "";
+      if (!email) { st.textContent = "กรุณากรอกอีเมล"; return; }
+
+      $("btn-invite-submit").disabled = true;
+      try {
+        const found = await findUserByEmail(email);
+        if (!found) {
+          st.textContent = "ยังไม่พบอีเมลนี้ในระบบ";
+          return;
+        }
+        if ((room.members || []).includes(found.uid)) {
+          st.textContent = "สมาชิกคนนี้อยู่ในกลุ่มแล้ว";
+          return;
+        }
+
+        if (isCloud) {
+          await updateDoc(doc(db, "rooms", room.id), {
+            members: arrayUnion(found.uid),
+            memberEmails: arrayUnion(found.email),
+            [`memberMap.${found.uid}`]: { displayName: found.displayName, email: found.email }
+          });
+        } else {
+          const ldb = loadLocalDB();
+          const lr = ldb.rooms.find((r) => r.id === room.id);
+          if (lr) {
+            lr.members = Array.from(new Set([...(lr.members || []), found.uid]));
+            lr.memberEmails = Array.from(new Set([...(lr.memberEmails || []), found.email]));
+            lr.memberMap = { ...(lr.memberMap || {}), [found.uid]: { displayName: found.displayName, email: found.email } };
+            saveLocalDB(ldb);
+          }
+          refreshLocalRooms();
+        }
+        closeAllModals();
+        showToast(`เชิญ ${found.displayName} เข้ากลุ่มแล้ว`);
+      } catch (err) {
+        st.textContent = err?.message || "เชิญไม่สำเร็จ";
+      } finally {
+        $("btn-invite-submit").disabled = false;
+      }
+    });
+
+    /* --- Settings Modal --- */
+    function toggleProviderFields() {
+      const isGas = $("set-notify-provider").value === "gas";
+      $("wrap-gas").classList.toggle("hidden", !isGas);
+      $("wrap-ejs").classList.toggle("hidden", isGas);
+    }
+
+    $("set-notify-provider").addEventListener("change", toggleProviderFields);
+
+    $("btn-settings").addEventListener("click", () => {
+      const p = state.prefs;
+      $("set-cover-mode").value = p.coverMode;
+      $("set-notify-enabled").checked = Boolean(p.notifyEnabled);
+      $("set-notify-provider").value = p.notifyProvider;
+      $("set-gas-url").value = p.gasUrl;
+      $("set-ejs-service").value = p.ejsService;
+      $("set-ejs-template").value = p.ejsTemplate;
+      $("set-ejs-key").value = p.ejsKey;
+      $("set-notify-subject").value = p.notifySubject;
+      $("set-notify-body").value = p.notifyBody;
+      $("set-notify-cooldown").value = p.notifyCooldown;
+      $("settings-status").textContent = "";
+      $("settings-status").classList.remove("ok");
+      toggleProviderFields();
+      openModal("modal-settings");
+    });
+
+    function readSettingsForm() {
+      return {
+        coverMode: $("set-cover-mode").value,
+        notifyEnabled: $("set-notify-enabled").checked,
+        notifyProvider: $("set-notify-provider").value,
+        gasUrl: $("set-gas-url").value.trim(),
+        ejsService: $("set-ejs-service").value.trim(),
+        ejsTemplate: $("set-ejs-template").value.trim(),
+        ejsKey: $("set-ejs-key").value.trim(),
+        notifySubject: $("set-notify-subject").value.trim() || DEFAULT_PREFS.notifySubject,
+        notifyBody: $("set-notify-body").value.trim() || DEFAULT_PREFS.notifyBody,
+        notifyCooldown: Math.max(0, Number($("set-notify-cooldown").value) || 0)
+      };
+    }
+
+    $("btn-save-settings").addEventListener("click", () => {
+      state.prefs = readSettingsForm();
+      savePrefs();
+      applyCoverMode();
+      closeAllModals();
+      showToast("บันทึกการตั้งค่าแล้ว");
+    });
+
+    $("btn-test-notify").addEventListener("click", async () => {
+      const draft = readSettingsForm();
+      const st = $("settings-status");
+      st.classList.remove("ok");
+      if (!state.user?.emailLower) {
+        st.textContent = "กรุณาเข้าสู่ระบบก่อนทดสอบ";
+        return;
+      }
+      st.textContent = "กำลังส่งทดสอบ...";
+      try {
+        await sendNotificationRequest([state.user.emailLower], draft);
+        st.classList.add("ok");
+        st.textContent = "ส่งคำขอทดสอบแล้ว เช็กกล่องอีเมล (และ Spam)";
+      } catch (err) {
+        st.textContent = err?.message || "ส่งไม่สำเร็จ";
+      }
+    });
+
+    /* ==============================================================
+       INIT
+       ============================================================== */
+    updateModeBadges();
+    applyCoverMode();
+  </script>
+</body>
+</html>
