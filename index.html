@@ -513,9 +513,171 @@
     .item-title {
       font-size: 14px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .item-title-text {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .list-item.unread {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.25);
+      box-shadow: inset 3px 0 0 #ef4444;
+    }
+
+    .list-item.unread:hover {
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .list-item.unread .item-title-text {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .list-item.unread .item-sub {
+      color: #e6edf3;
+      font-weight: 500;
+    }
+
+    .unread-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+      animation: unreadPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes unreadPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22); }
+      50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.05); }
+    }
+
+    .tab-btn-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .tab-unread-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    #btn-back-list {
+      position: relative;
+    }
+
+    .header-unread-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 1.5px solid var(--panel);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.48);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.28);
+      color: #fef3c7;
+    }
+
+    .danger-zone {
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 10px;
+      padding: 12px;
+      transition: box-shadow 0.25s;
+    }
+
+    .danger-zone.highlight {
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.6);
+    }
+
+    .danger-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fca5a5;
+      margin-bottom: 8px;
+    }
+
+    .danger-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .danger-actions .btn {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .mono-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .role-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      margin-left: 4px;
     }
 
     .item-time {
@@ -1185,7 +1347,12 @@
 
       <div class="sidebar-tabs">
         <div class="seg-tabs">
-          <button id="tab-chats" type="button" class="active">แชต</button>
+          <button id="tab-chats" type="button" class="active">
+            <span class="tab-btn-inner">
+              <span>แชต</span>
+              <span id="tab-chats-badge" class="tab-unread-badge hidden">0</span>
+            </span>
+          </button>
           <button id="tab-friends" type="button">เพื่อน</button>
         </div>
       </div>
@@ -1202,12 +1369,16 @@
       <div id="chat-header" class="hidden">
         <button id="btn-back-list" class="icon-btn" title="กลับ">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          <span id="back-unread-dot" class="header-unread-dot hidden" aria-hidden="true"></span>
         </button>
         <div id="room-avatar" class="avatar">?</div>
         <div class="room-meta">
           <div id="room-title" class="title">-</div>
           <div id="room-subtitle" class="subtitle">-</div>
         </div>
+        <button id="btn-group-exit" class="icon-btn danger hidden" title="ออกจากกลุ่ม / ลบกลุ่ม">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
         <button id="btn-room-info" class="icon-btn" title="สมาชิก / ข้อมูลห้อง">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         </button>
@@ -1311,6 +1482,16 @@
           <div class="empty-inline">ค้นหาผู้ใช้เพื่อกดเชิญเข้ากลุ่ม</div>
         </div>
       </div>
+
+      <hr class="divider" />
+      <div id="info-danger-wrap" class="danger-zone">
+        <div id="info-danger-title" class="danger-title">จัดการกลุ่ม</div>
+        <div class="danger-actions">
+          <button id="btn-leave-group" class="btn btn-warning btn-sm" type="button">ออกจากกลุ่ม</button>
+          <button id="btn-delete-group" class="btn btn-danger btn-sm" type="button">ลบกลุ่มถาวร</button>
+        </div>
+        <p id="info-danger-hint" class="helper"></p>
+      </div>
     </div>
 
     <!-- Settings -->
@@ -1323,7 +1504,37 @@
       <div class="field">
         <label for="set-display-name">ชื่อที่แสดง (ใช้ให้เพื่อนค้นหาเจอ)</label>
         <input id="set-display-name" class="input" type="text" placeholder="เช่น Alex" maxlength="40" />
+        <p class="helper">เมื่อเปลี่ยนชื่อ ระบบจะอัปเดตชื่อในห้องแชตที่อยู่ด้วยอัตโนมัติ</p>
       </div>
+
+      <div class="field">
+        <label for="set-friend-code">รหัส ID ประจำตัว (A-Z, 0-9 จำนวน 4–16 ตัว)</label>
+        <div class="search-row">
+          <input id="set-friend-code" class="input mono-input" type="text" placeholder="เช่น ALEX2026 หรือ K9P4-M2X7" maxlength="20" autocomplete="off" />
+          <button id="btn-rand-friend-code" class="btn btn-ghost btn-sm" type="button">สุ่มใหม่</button>
+        </div>
+        <p class="helper">ตั้งรหัส ID เองได้ (ไม่ซ้ำกับผู้ใช้คนอื่น) ระบบจะอัปเดตในห้องแชตให้อัตโนมัติ</p>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="section-subtitle">เปลี่ยนรหัสผ่าน</div>
+      <div class="field">
+        <label for="set-old-password">รหัสผ่านปัจจุบัน</label>
+        <input id="set-old-password" class="input" type="password" placeholder="กรอกรหัสผ่านเดิมเพื่อยืนยัน" autocomplete="current-password" />
+      </div>
+      <div class="field">
+        <label for="set-new-password">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+        <input id="set-new-password" class="input" type="password" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" autocomplete="new-password" />
+      </div>
+      <div class="field">
+        <label for="set-new-password-confirm">ยืนยันรหัสผ่านใหม่</label>
+        <input id="set-new-password-confirm" class="input" type="password" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง" minlength="6" autocomplete="new-password" />
+      </div>
+      <div id="password-status" class="status-msg"></div>
+      <button id="btn-change-password" class="btn btn-ghost btn-full btn-sm" type="button">เปลี่ยนรหัสผ่าน</button>
+
+      <hr class="divider" />
 
       <div class="field">
         <label for="set-cover-mode">หน้าแรกพรางตัว (Stealth Cover)</label>
@@ -1410,6 +1621,9 @@
       createUserWithEmailAndPassword,
       signOut,
       updateProfile,
+      updatePassword,
+      reauthenticateWithCredential,
+      EmailAuthProvider,
       sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
@@ -1431,6 +1645,7 @@
       onSnapshot,
       serverTimestamp,
       arrayUnion,
+      arrayRemove,
       deleteField
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -1470,6 +1685,7 @@
     const PREFS_KEY = "sc_prefs_v1";
     const LOCAL_DB_KEY = "sc_local_db_v1";
     const LOCAL_SESSION_KEY = "sc_local_sess_v1";
+    const READ_STATE_KEY = "sc_read_state_v1";
     const MAX_IMAGE_DATA_BYTES = 650 * 1024;
     const MAX_FILE_RAW_BYTES = 450 * 1024;
     const PAGE_SIZE = 50;
@@ -1518,6 +1734,10 @@
       friendSearchToken: 0,
       inviteSearchToken: 0,
       groupSelectedUids: new Set(),
+      readMap: {},
+      unreadCounts: {},
+      roomsInitialized: false,
+      prevRoomActivity: {},
       unsubUser: null,
       unsubRooms: null,
       unsubMessages: null
@@ -1665,6 +1885,126 @@
       localStorage.setItem(PREFS_KEY, JSON.stringify(state.prefs));
     }
 
+    function loadReadMap(uid) {
+      if (!uid) return {};
+      try {
+        const all = JSON.parse(localStorage.getItem(READ_STATE_KEY) || "{}");
+        const mine = all && typeof all[uid] === "object" ? all[uid] : {};
+        return { ...mine };
+      } catch {
+        return {};
+      }
+    }
+
+    function saveReadMap(uid) {
+      if (!uid) return;
+      try {
+        const all = JSON.parse(localStorage.getItem(READ_STATE_KEY) || "{}");
+        all[uid] = state.readMap || {};
+        localStorage.setItem(READ_STATE_KEY, JSON.stringify(all));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    function getRoomMsgMs(room) {
+      if (!room) return 0;
+      return Math.max(toMillis(room.lastMessageAt), toMillis(room.updatedAt));
+    }
+
+    function getRoomLastReadMs(room) {
+      if (!room || !state.user) return 0;
+      const localMs = Number(state.readMap[room.id] || 0);
+      const cloudMs = toMillis(room.lastReadBy?.[state.user.uid]);
+      return Math.max(localMs, cloudMs);
+    }
+
+    function isRoomVisibleInUI(roomId) {
+      if (!state.unlocked || document.hidden || !roomId || state.activeRoomId !== roomId) return false;
+      if (window.matchMedia("(max-width: 768px)").matches) {
+        return $("app-view").classList.contains("in-chat");
+      }
+      return true;
+    }
+
+    function isRoomUnread(room) {
+      if (!room || !state.user) return false;
+      if (!room.lastMessage) return false;
+      if (isRoomVisibleInUI(room.id)) return false;
+      if ((state.unreadCounts[room.id] || 0) > 0) return true;
+      if (room.lastSenderId && room.lastSenderId === state.user.uid) return false;
+      const msgMs = getRoomMsgMs(room);
+      if (!msgMs) return false;
+      return msgMs > getRoomLastReadMs(room);
+    }
+
+    function getRoomUnreadCount(room) {
+      if (!isRoomUnread(room)) return 0;
+      return Math.max(1, Number(state.unreadCounts[room.id] || 0));
+    }
+
+    function buildUnreadBadgeHtml(count) {
+      const numHtml = count > 1 ? `<span>${count > 99 ? "99+" : count}</span>` : "";
+      return `<span class="unread-badge" title="มีแจ้งเตือนใหม่" aria-label="มีแจ้งเตือนใหม่ ${count} ข้อความ"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a2.5 2.5 0 0 0-5 0v.68C6.64 5.36 5 7.92 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>${numHtml}</span>`;
+    }
+
+    function updateUnreadIndicators() {
+      let totalRooms = 0;
+      let totalMsgs = 0;
+      let otherUnread = false;
+      for (const r of state.rooms) {
+        if (isRoomUnread(r)) {
+          totalRooms++;
+          totalMsgs += getRoomUnreadCount(r);
+          if (r.id !== state.activeRoomId) otherUnread = true;
+        }
+      }
+      const tabBadge = $("tab-chats-badge");
+      if (tabBadge) {
+        if (totalRooms > 0) {
+          tabBadge.textContent = totalMsgs > 99 ? "99+" : String(totalMsgs);
+          tabBadge.classList.remove("hidden");
+        } else {
+          tabBadge.classList.add("hidden");
+        }
+      }
+      const backDot = $("back-unread-dot");
+      if (backDot) {
+        const showDot = otherUnread || (state.activeRoomId && isRoomUnread(state.rooms.find((r) => r.id === state.activeRoomId)));
+        backDot.classList.toggle("hidden", !showDot);
+      }
+    }
+
+    function markRoomAsRead(roomId, { syncCloud = true, forceSync = false } = {}) {
+      if (!state.user || !roomId) return;
+      const room = state.rooms.find((r) => r.id === roomId);
+      const actMs = room ? getRoomMsgMs(room) : 0;
+      const prevReadMs = Number(state.readMap[roomId] || 0);
+      const hasUnreadState = Boolean(
+        (state.unreadCounts[roomId] || 0) > 0 ||
+        (room && room.lastMessage && room.lastSenderId !== state.user.uid && actMs > prevReadMs)
+      );
+      const nextMs = Math.max(Date.now(), actMs);
+      state.readMap[roomId] = Math.max(prevReadMs, nextMs);
+      state.unreadCounts[roomId] = 0;
+      saveReadMap(state.user.uid);
+      if (syncCloud && isCloud && room && (hasUnreadState || forceSync)) {
+        updateDoc(doc(db, "rooms", roomId), {
+          [`lastReadBy.${state.user.uid}`]: serverTimestamp()
+        }).catch(() => {});
+      }
+      updateUnreadIndicators();
+    }
+
+    function getDmRoomForUser(otherUid) {
+      if (!state.user || !otherUid) return null;
+      const expectedId = getDmIdForUser(otherUid);
+      return state.rooms.find((r) =>
+        r.id === expectedId ||
+        (r.type === "dm" && Array.isArray(r.members) && r.members.includes(otherUid) && r.members.includes(state.user.uid))
+      ) || null;
+    }
+
     /* ==============================================================
        LOCAL DEMO DATABASE (when FIREBASE_CONFIG is empty)
        ============================================================== */
@@ -1740,6 +2080,9 @@
       if (state.user) {
         $("auth-view").classList.add("hidden");
         $("app-view").classList.remove("hidden");
+        if (state.activeRoomId && isRoomVisibleInUI(state.activeRoomId)) {
+          markRoomAsRead(state.activeRoomId);
+        }
         renderSidebarHeader();
         renderSidebarList();
       } else {
@@ -1791,6 +2134,13 @@
 
     $("btn-lock").addEventListener("click", lockToCover);
     $("auth-back-cover").addEventListener("click", lockToCover);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.user && state.activeRoomId && isRoomVisibleInUI(state.activeRoomId)) {
+        markRoomAsRead(state.activeRoomId);
+        renderSidebarList();
+      }
+    });
 
     /* ==============================================================
        MODE BADGES
@@ -1916,6 +2266,9 @@
 
     function humanAuthError(err) {
       const code = err?.code || "";
+      if (code.includes("requires-recent-login")) {
+        return "กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่ก่อนเปลี่ยนรหัสผ่าน";
+      }
       if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
         return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
       }
@@ -1943,16 +2296,40 @@
       state.localVisibleCount = PAGE_SIZE;
     }
 
+    function exitActiveRoom(toastMsg = "") {
+      if (state.unsubMessages) {
+        state.unsubMessages();
+        state.unsubMessages = null;
+      }
+      state.activeRoomId = null;
+      resetMessageState();
+      state.pendingAttachment = null;
+      renderPendingAttachment();
+      $("app-view").classList.remove("in-chat");
+      if (!$("modal-room-info").classList.contains("hidden")) {
+        closeAllModals();
+      }
+      renderSidebarList();
+      renderActiveRoomView();
+      updateUnreadIndicators();
+      if (toastMsg) showToast(toastMsg);
+    }
+
     function resetSessionUI() {
       clearSubscriptions();
       cleanedRooms.clear();
       state.user = null;
       state.rooms = [];
       state.activeRoomId = null;
+      state.readMap = {};
+      state.unreadCounts = {};
+      state.roomsInitialized = false;
+      state.prevRoomActivity = {};
       resetMessageState();
       state.pendingAttachment = null;
       $("app-view").classList.remove("in-chat");
       renderActiveRoomView();
+      updateUnreadIndicators();
       if (state.unlocked) {
         $("app-view").classList.add("hidden");
         $("auth-view").classList.remove("hidden");
@@ -1980,6 +2357,10 @@
         friendCode: normalizeFriendCode(fresh.friendCode || ""),
         friends: Array.isArray(fresh.friends) ? fresh.friends : []
       };
+      state.readMap = loadReadMap(fresh.uid);
+      state.unreadCounts = {};
+      state.roomsInitialized = false;
+      state.prevRoomActivity = {};
       refreshLocalRooms("bottom");
       if (state.unlocked) {
         $("auth-view").classList.add("hidden");
@@ -2003,9 +2384,38 @@
       state.rooms = ldb.rooms
         .filter((r) => Array.isArray(r.members) && r.members.includes(state.user.uid))
         .sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+
+      let readMapDirty = false;
+      for (const r of state.rooms) {
+        if (isRoomVisibleInUI(r.id)) {
+          state.unreadCounts[r.id] = 0;
+          const actMs = Math.max(getRoomMsgMs(r), toMillis(r.updatedAt));
+          if (actMs > Number(state.readMap[r.id] || 0)) {
+            state.readMap[r.id] = actMs;
+            readMapDirty = true;
+          }
+          continue;
+        }
+        const readMs = getRoomLastReadMs(r);
+        const roomMsgs = Array.isArray(ldb.messages[r.id]) ? ldb.messages[r.id] : [];
+        const cnt = roomMsgs.filter((m) => m.senderId !== state.user.uid && toMillis(m.createdAt) > readMs).length;
+        state.unreadCounts[r.id] = cnt;
+      }
+      if (readMapDirty) saveReadMap(state.user.uid);
+
+      if (state.activeRoomId && !state.rooms.some((r) => r.id === state.activeRoomId)) {
+        exitActiveRoom("ห้องแชตนี้ถูกลบหรือคุณไม่ได้อยู่ในกลุ่มแล้ว");
+        return;
+      }
+
       renderSidebarHeader();
       renderSidebarList();
       if (state.activeRoomId) {
+        renderRoomHeader();
+        if (!$("modal-room-info").classList.contains("hidden")) {
+          const activeRoom = state.rooms.find((r) => r.id === state.activeRoomId);
+          if (activeRoom) updateRoomInfoModalLive(activeRoom);
+        }
         const all = (ldb.messages[state.activeRoomId] || []).slice();
         state.hasMoreOlder = all.length > state.localVisibleCount;
         state.messages = all.slice(-state.localVisibleCount);
@@ -2075,6 +2485,10 @@
           friendCode: resolvedCode,
           friends: resolvedFriends
         };
+        state.readMap = loadReadMap(fbUser.uid);
+        state.unreadCounts = {};
+        state.roomsInitialized = false;
+        state.prevRoomActivity = {};
 
         if (state.unlocked) {
           $("auth-view").classList.add("hidden");
@@ -2097,9 +2511,101 @@
           const arr = [];
           qs.forEach((docSnap) => arr.push({ id: docSnap.id, ...docSnap.data() }));
           arr.sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+
+          let readMapDirty = false;
+          let gotNewLiveAlert = false;
+          const nextPrev = {};
+          const wasInit = state.roomsInitialized;
+
+          for (const r of arr) {
+            const msgMs = getRoomMsgMs(r);
+            const readMs = getRoomLastReadMs(r);
+            const prev = state.prevRoomActivity[r.id];
+
+            if (!wasInit) {
+              const isFromOtherInit = r.lastSenderId
+                ? r.lastSenderId !== state.user.uid
+                : Boolean(r.lastMessage);
+              if (r.lastMessage && isFromOtherInit && msgMs > readMs) {
+                if (isRoomVisibleInUI(r.id)) {
+                  state.readMap[r.id] = Math.max(Date.now(), msgMs);
+                  state.unreadCounts[r.id] = 0;
+                  readMapDirty = true;
+                } else {
+                  state.unreadCounts[r.id] = Math.max(1, state.unreadCounts[r.id] || 0);
+                }
+              }
+            } else {
+              const isFromOther = r.lastSenderId
+                ? r.lastSenderId !== state.user.uid
+                : Boolean(prev && prev.lastMessage !== r.lastMessage);
+              const textChanged = Boolean(prev && prev.lastMessage !== r.lastMessage);
+              const isNewEvent = Boolean(
+                r.lastMessage &&
+                isFromOther &&
+                (
+                  (!prev && msgMs > readMs) ||
+                  (prev && msgMs > prev.ms) ||
+                  textChanged
+                )
+              );
+
+              if (isNewEvent) {
+                if (isRoomVisibleInUI(r.id)) {
+                  state.readMap[r.id] = Math.max(Date.now(), msgMs);
+                  state.unreadCounts[r.id] = 0;
+                  readMapDirty = true;
+                  updateDoc(doc(db, "rooms", r.id), {
+                    [`lastReadBy.${state.user.uid}`]: serverTimestamp()
+                  }).catch(() => {});
+                } else {
+                  state.unreadCounts[r.id] = (state.unreadCounts[r.id] || 0) + 1;
+                  gotNewLiveAlert = true;
+                }
+              } else if (isRoomVisibleInUI(r.id) && msgMs > readMs) {
+                state.readMap[r.id] = Math.max(Date.now(), msgMs);
+                state.unreadCounts[r.id] = 0;
+                readMapDirty = true;
+              } else if (r.lastSenderId === state.user.uid || (msgMs && msgMs <= readMs && (state.unreadCounts[r.id] || 0) === 0)) {
+                state.unreadCounts[r.id] = 0;
+              }
+            }
+
+            nextPrev[r.id] = {
+              ms: msgMs || toMillis(r.updatedAt),
+              lastMessage: r.lastMessage || "",
+              lastSenderId: r.lastSenderId || ""
+            };
+          }
+
+          // Clean up removed rooms from tracking
+          const validIds = new Set(arr.map((r) => r.id));
+          for (const k of Object.keys(state.unreadCounts)) {
+            if (!validIds.has(k)) delete state.unreadCounts[k];
+          }
+
+          state.prevRoomActivity = nextPrev;
+          state.roomsInitialized = true;
+          if (readMapDirty) saveReadMap(state.user.uid);
+
           state.rooms = arr;
+
+          if (state.activeRoomId && !arr.some((r) => r.id === state.activeRoomId)) {
+            exitActiveRoom("ห้องแชตนี้ถูกลบหรือคุณไม่ได้อยู่ในกลุ่มแล้ว");
+            return;
+          }
+
           renderSidebarList();
-          if (state.activeRoomId) renderRoomHeader();
+          if (state.activeRoomId) {
+            renderRoomHeader();
+            if (!$("modal-room-info").classList.contains("hidden")) {
+              const activeRoom = arr.find((r) => r.id === state.activeRoomId);
+              if (activeRoom) updateRoomInfoModalLive(activeRoom);
+            }
+          }
+          if (gotNewLiveAlert && state.unlocked) {
+            showToast("มีข้อความแจ้งเตือนใหม่");
+          }
         }, (err) => {
           showToast("อ่านรายการห้องไม่ได้ — ตรวจสอบ Firestore Rules");
           console.error(err);
@@ -2218,22 +2724,30 @@
         });
         if (!friends.length) {
           box.innerHTML = `<div class="empty-note">${rawQ ? "ไม่พบเพื่อนในรายการที่ตรงกับคำค้น" : "ยังไม่มีเพื่อนในรายการ<br/>กดปุ่ม <b>+ เพิ่มเพื่อน</b> เพื่อค้นหาด้วยชื่อ, ID หรืออีเมล"}</div>${quickAddBtn}`;
+          updateUnreadIndicators();
           return;
         }
         box.innerHTML = friends.map((f) => {
           const idTag = f.friendCode ? `ID: ${formatFriendCode(f.friendCode)} · ` : "";
+          const dmRoom = getDmRoomForUser(f.uid);
+          const unread = dmRoom && isRoomUnread(dmRoom);
+          const unreadBadge = unread ? buildUnreadBadgeHtml(getRoomUnreadCount(dmRoom)) : "";
           return `
-            <div class="list-item" data-friend-uid="${escapeHtml(f.uid)}">
+            <div class="list-item ${unread ? "unread" : ""}" data-friend-uid="${escapeHtml(f.uid)}">
               <div class="avatar">${escapeHtml(initials(f.displayName || f.email))}</div>
               <div class="item-body">
                 <div class="item-top">
-                  <div class="item-title">${escapeHtml(f.displayName || nameFromEmail(f.email))}</div>
+                  <div class="item-title">
+                    <span class="item-title-text">${escapeHtml(f.displayName || nameFromEmail(f.email))}</span>
+                    ${unreadBadge}
+                  </div>
                 </div>
                 <div class="item-sub">${escapeHtml(idTag + (f.email || ""))}</div>
               </div>
             </div>
           `;
         }).join("") + quickAddBtn;
+        updateUnreadIndicators();
         return;
       }
 
@@ -2241,25 +2755,32 @@
 
       if (!rooms.length) {
         box.innerHTML = `<div class="empty-note">${rawQ ? "ไม่พบห้องแชตที่ตรงกับคำค้น" : "ยังไม่มีห้องแชต<br/>กด <b>+ เพิ่มเพื่อน</b> หรือ <b>+ สร้างกลุ่ม</b>"}</div>${quickAddBtn}`;
+        updateUnreadIndicators();
         return;
       }
 
       box.innerHTML = rooms.map((r) => {
         const info = getRoomDisplay(r);
         const activeCls = r.id === state.activeRoomId ? "active" : "";
+        const unread = isRoomUnread(r);
+        const unreadBadge = unread ? buildUnreadBadgeHtml(getRoomUnreadCount(r)) : "";
         return `
-          <div class="list-item ${activeCls}" data-room-id="${escapeHtml(r.id)}">
+          <div class="list-item ${activeCls} ${unread ? "unread" : ""}" data-room-id="${escapeHtml(r.id)}">
             <div class="avatar ${info.isGroup ? "group" : ""}">${escapeHtml(initials(info.title))}</div>
             <div class="item-body">
               <div class="item-top">
-                <div class="item-title">${escapeHtml(info.title)}</div>
-                <div class="item-time">${escapeHtml(formatTime(r.updatedAt))}</div>
+                <div class="item-title">
+                  <span class="item-title-text">${escapeHtml(info.title)}</span>
+                  ${unreadBadge}
+                </div>
+                <div class="item-time">${escapeHtml(formatTime(r.lastMessageAt || r.updatedAt))}</div>
               </div>
               <div class="item-sub">${escapeHtml(info.sub)}</div>
             </div>
           </div>
         `;
       }).join("") + quickAddBtn;
+      updateUnreadIndicators();
     }
 
     $("list-container").addEventListener("click", async (e) => {
@@ -2654,11 +3175,15 @@
     }
 
     function openRoom(roomId) {
+      const targetRoom = state.rooms.find((r) => r.id === roomId);
+      const wasUnread = Boolean(targetRoom && isRoomUnread(targetRoom));
+
       state.activeRoomId = roomId;
       state.pendingAttachment = null;
       resetMessageState();
       renderPendingAttachment();
       $("app-view").classList.add("in-chat");
+      if (state.unlocked) markRoomAsRead(roomId, { syncCloud: true, forceSync: wasUnread });
       renderSidebarList();
       renderActiveRoomView();
 
@@ -2700,6 +3225,14 @@
           state.liveMessages = newLive;
           mergeCloudMessages();
           renderMessages(isInitial ? "bottom" : "auto");
+          if (state.unlocked && isRoomVisibleInUI(roomId)) {
+            const newest = newLive[newLive.length - 1];
+            if (newest && newest.senderId !== state.user?.uid && !isInitial) {
+              markRoomAsRead(roomId, { syncCloud: true });
+            } else if (isInitial && newest && newest.senderId !== state.user?.uid) {
+              markRoomAsRead(roomId, { syncCloud: false });
+            }
+          }
         }, (err) => {
           showToast("ไม่สามารถโหลดข้อความได้");
           console.error(err);
@@ -2713,6 +3246,7 @@
 
     $("btn-back-list").addEventListener("click", () => {
       $("app-view").classList.remove("in-chat");
+      renderSidebarList();
     });
 
     function renderActiveRoomView() {
@@ -2734,6 +3268,7 @@
       $("room-subtitle").textContent = info.isGroup
         ? `กลุ่ม · ${(room.members || []).length} คน`
         : (room.memberEmails || []).find((e) => e !== state.user?.emailLower) || "แชตส่วนตัว";
+      $("btn-group-exit").classList.toggle("hidden", !info.isGroup);
     }
 
     function renderMessages(scrollMode = "auto") {
@@ -3031,8 +3566,14 @@
           });
           await updateDoc(doc(db, "rooms", state.activeRoomId), {
             lastMessage: preview.slice(0, 80),
+            lastSenderId: state.user.uid,
+            lastMessageAt: serverTimestamp(),
+            [`lastReadBy.${state.user.uid}`]: serverTimestamp(),
             updatedAt: serverTimestamp()
           }).catch(() => {});
+          state.readMap[state.activeRoomId] = Date.now();
+          state.unreadCounts[state.activeRoomId] = 0;
+          saveReadMap(state.user.uid);
         } else {
           const ldb = loadLocalDB();
           if (!ldb.messages[state.activeRoomId]) ldb.messages[state.activeRoomId] = [];
@@ -3042,10 +3583,16 @@
             createdAt: Date.now()
           });
           const lr = ldb.rooms.find((r) => r.id === state.activeRoomId);
+          const nowMs = Date.now();
           if (lr) {
             lr.lastMessage = preview.slice(0, 80);
-            lr.updatedAt = Date.now();
+            lr.lastSenderId = state.user.uid;
+            lr.lastMessageAt = nowMs;
+            lr.updatedAt = nowMs;
           }
+          state.readMap[state.activeRoomId] = nowMs;
+          state.unreadCounts[state.activeRoomId] = 0;
+          saveReadMap(state.user.uid);
           saveLocalDB(ldb);
           refreshLocalRooms("bottom");
         }
@@ -3406,7 +3953,12 @@
       }
     });
 
-    /* --- Room Info / Invite Modal --- */
+    /* --- Room Info / Invite / Leave / Delete Modal --- */
+    function isRoomOwner(room) {
+      if (!room || !state.user) return false;
+      return !room.createdBy || room.createdBy === state.user.uid;
+    }
+
     function renderRoomInfoMembers(room) {
       const members = room.members || [];
       $("info-members-list").innerHTML = members.map((uid) => {
@@ -3415,10 +3967,13 @@
         const idTxt = m.friendCode ? `ID: ${formatFriendCode(m.friendCode)}` : "";
         const emailTxt = m.email || "";
         const sub = [idTxt, emailTxt].filter(Boolean).join(" · ");
+        const ownerBadge = room.type === "group" && room.createdBy === uid
+          ? `<span class="role-pill">ผู้สร้างกลุ่ม</span>`
+          : "";
         return `
           <div class="member-row">
             <div>
-              <div>${escapeHtml(dName)} ${uid === state.user.uid ? "(คุณ)" : ""}</div>
+              <div>${escapeHtml(dName)} ${uid === state.user.uid ? "(คุณ)" : ""}${ownerBadge}</div>
               <small>${escapeHtml(sub)}</small>
             </div>
           </div>
@@ -3426,21 +3981,214 @@
       }).join("");
     }
 
-    $("btn-room-info").addEventListener("click", () => {
-      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+    function updateRoomInfoModalLive(room) {
       if (!room) return;
       const info = getRoomDisplay(room);
+      const owner = isRoomOwner(room);
       $("info-room-name").textContent = info.title;
       $("info-room-type").textContent = info.isGroup ? `กลุ่มแชต · ${(room.members || []).length} สมาชิก` : "แชตส่วนตัว";
       renderRoomInfoMembers(room);
 
       $("info-invite-wrap").classList.toggle("hidden", !info.isGroup);
+      if (info.isGroup) {
+        $("info-danger-title").textContent = "จัดการกลุ่ม";
+        $("btn-leave-group").classList.remove("hidden");
+        $("btn-leave-group").textContent = "ออกจากกลุ่ม";
+        $("btn-delete-group").classList.toggle("hidden", !owner);
+        $("btn-delete-group").textContent = "ลบกลุ่มถาวร";
+        $("info-danger-hint").textContent = owner
+          ? "คุณเป็นผู้สร้างกลุ่ม: สามารถออกจากกลุ่ม (โอนสิทธิ์ให้สมาชิกคนถัดไป) หรือลบกลุ่มและข้อความทั้งหมดถาวรได้"
+          : "ออกจากกลุ่มจะไม่ลบข้อความของสมาชิกคนอื่น · เฉพาะผู้สร้างกลุ่มเท่านั้นที่สามารถลบกลุ่มถาวรได้";
+      } else {
+        $("info-danger-title").textContent = "จัดการห้องแชต";
+        $("btn-leave-group").classList.add("hidden");
+        $("btn-delete-group").classList.remove("hidden");
+        $("btn-delete-group").textContent = "ลบห้องแชตนี้";
+        $("info-danger-hint").textContent = "การลบห้องแชตส่วนตัวจะลบห้องและข้อความทั้งหมดถาวร";
+      }
+    }
+
+    function openRoomInfoModal({ focusDanger = false } = {}) {
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!room) return;
+      updateRoomInfoModalLive(room);
       $("info-invite-input").value = "";
       $("info-status").textContent = "";
       $("info-status").classList.remove("ok");
       state.inviteSearchResults = [];
       $("info-invite-results").innerHTML = `<div class="empty-inline">ค้นหาผู้ใช้ด้วยชื่อ, ID หรืออีเมล เพื่อกดเชิญเข้ากลุ่ม</div>`;
+      $("info-danger-wrap").classList.remove("highlight");
       openModal("modal-room-info");
+      if (focusDanger) {
+        const dz = $("info-danger-wrap");
+        dz.scrollIntoView({ behavior: "smooth", block: "end" });
+        dz.classList.add("highlight");
+        setTimeout(() => dz.classList.remove("highlight"), 1600);
+      }
+    }
+
+    $("btn-room-info").addEventListener("click", () => openRoomInfoModal({ focusDanger: false }));
+    $("btn-group-exit").addEventListener("click", () => openRoomInfoModal({ focusDanger: true }));
+
+    async function deleteRoomCompletely(room) {
+      if (!room) return;
+      const roomId = room.id;
+      const label = room.type === "group" ? `กลุ่ม "${room.name || "กลุ่มแชต"}"` : "ห้องแชตนี้";
+
+      if (isCloud) {
+        // ลบข้อความย่อยในห้องทีละชุด (สูงสุด 100 ต่อรอบ)
+        try {
+          while (true) {
+            const msgSnap = await getDocs(query(collection(db, "rooms", roomId, "messages"), limit(100)));
+            if (msgSnap.empty) break;
+            const results = await Promise.allSettled(msgSnap.docs.map((d) => deleteDoc(d.ref)));
+            if (results.every((r) => r.status === "rejected")) break;
+            if (msgSnap.size < 100) break;
+          }
+        } catch (err) {
+          console.warn("Subcollection delete skipped/partial:", err);
+        }
+        await deleteDoc(doc(db, "rooms", roomId));
+      } else {
+        const ldb = loadLocalDB();
+        ldb.rooms = ldb.rooms.filter((r) => r.id !== roomId);
+        delete ldb.messages[roomId];
+        saveLocalDB(ldb);
+      }
+
+      cleanedRooms.delete(roomId);
+      delete state.readMap[roomId];
+      delete state.unreadCounts[roomId];
+      delete state.prevRoomActivity[roomId];
+      saveReadMap(state.user?.uid);
+
+      if (!isCloud) refreshLocalRooms("bottom");
+      closeAllModals();
+      if (state.activeRoomId === roomId) {
+        exitActiveRoom(`ลบ${label}เรียบร้อยแล้ว`);
+      } else {
+        showToast(`ลบ${label}เรียบร้อยแล้ว`);
+      }
+    }
+
+    $("btn-leave-group").addEventListener("click", async () => {
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!room || room.type !== "group" || !state.user) return;
+      const st = $("info-status");
+      st.classList.remove("ok");
+      st.textContent = "";
+
+      const remaining = (room.members || []).filter((uid) => uid !== state.user.uid);
+      const groupName = room.name || "กลุ่มแชต";
+
+      if (remaining.length === 0) {
+        if (!confirm(`คุณเป็นสมาชิกคนสุดท้ายในกลุ่ม "${groupName}"\nหากออก กลุ่มและข้อความทั้งหมดจะถูกลบถาวร ยืนยันหรือไม่?`)) return;
+        $("btn-leave-group").disabled = true;
+        $("btn-delete-group").disabled = true;
+        try {
+          await deleteRoomCompletely(room);
+        } catch (err) {
+          st.textContent = err?.code === "permission-denied"
+            ? "ไม่มีสิทธิ์ลบกลุ่ม — กรุณาตรวจสอบ Firestore Rules (allow delete)"
+            : (err?.message || "ลบกลุ่มไม่สำเร็จ");
+        } finally {
+          $("btn-leave-group").disabled = false;
+          $("btn-delete-group").disabled = false;
+        }
+        return;
+      }
+
+      if (!confirm(`ต้องการออกจากกลุ่ม "${groupName}" หรือไม่?`)) return;
+
+      $("btn-leave-group").disabled = true;
+      $("btn-delete-group").disabled = true;
+      try {
+        const sharedEmail = remaining.some((uid) => {
+          const em = String(room.memberMap?.[uid]?.email || "").toLowerCase();
+          return em && em === state.user.emailLower;
+        });
+
+        if (isCloud) {
+          const patch = {
+            members: arrayRemove(state.user.uid),
+            [`memberMap.${state.user.uid}`]: deleteField(),
+            [`lastReadBy.${state.user.uid}`]: deleteField()
+          };
+          if (!sharedEmail && state.user.emailLower) {
+            patch.memberEmails = arrayRemove(state.user.emailLower);
+          }
+          if (room.createdBy === state.user.uid) {
+            patch.createdBy = remaining[0];
+          }
+          await updateDoc(doc(db, "rooms", room.id), patch);
+        } else {
+          const ldb = loadLocalDB();
+          const lr = ldb.rooms.find((r) => r.id === room.id);
+          if (lr) {
+            lr.members = (lr.members || []).filter((uid) => uid !== state.user.uid);
+            if (!sharedEmail && state.user.emailLower) {
+              lr.memberEmails = (lr.memberEmails || []).filter((e) => e !== state.user.emailLower);
+            }
+            if (lr.memberMap) delete lr.memberMap[state.user.uid];
+            if (lr.createdBy === state.user.uid && lr.members.length) {
+              lr.createdBy = lr.members[0];
+            }
+            saveLocalDB(ldb);
+          }
+        }
+
+        cleanedRooms.delete(room.id);
+        delete state.readMap[room.id];
+        delete state.unreadCounts[room.id];
+        delete state.prevRoomActivity[room.id];
+        saveReadMap(state.user.uid);
+
+        if (!isCloud) refreshLocalRooms("bottom");
+        closeAllModals();
+        if (state.activeRoomId === room.id) {
+          exitActiveRoom(`ออกจากกลุ่ม "${groupName}" แล้ว`);
+        } else {
+          showToast(`ออกจากกลุ่ม "${groupName}" แล้ว`);
+        }
+      } catch (err) {
+        st.textContent = err?.code === "permission-denied"
+          ? "ไม่มีสิทธิ์ออกจากกลุ่ม — กรุณาตรวจสอบ Firestore Rules (allow update)"
+          : (err?.message || "ออกจากกลุ่มไม่สำเร็จ");
+      } finally {
+        $("btn-leave-group").disabled = false;
+        $("btn-delete-group").disabled = false;
+      }
+    });
+
+    $("btn-delete-group").addEventListener("click", async () => {
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      if (!room || !state.user) return;
+      const st = $("info-status");
+      st.classList.remove("ok");
+      st.textContent = "";
+
+      if (room.type === "group" && !isRoomOwner(room)) {
+        st.textContent = "เฉพาะผู้สร้างกลุ่มเท่านั้นที่สามารถลบกลุ่มถาวรได้";
+        return;
+      }
+
+      const confirmMsg = room.type === "group"
+        ? `ต้องการลบกลุ่ม "${room.name || "กลุ่มแชต"}" และข้อความทั้งหมดถาวรหรือไม่?\nการกระทำนี้ไม่สามารถย้อนกลับได้`
+        : "ต้องการลบห้องแชตส่วนตัวนี้และข้อความทั้งหมดถาวรหรือไม่?\nการกระทำนี้ไม่สามารถย้อนกลับได้";
+      if (!confirm(confirmMsg)) return;
+
+      $("btn-delete-group").disabled = true;
+      $("btn-leave-group").disabled = true;
+      try {
+        await deleteRoomCompletely(room);
+      } catch (err) {
+        st.textContent = err?.code === "permission-denied"
+          ? "ไม่มีสิทธิ์ลบห้อง — กรุณาตรวจสอบ Firestore Rules (allow delete)"
+          : (err?.message || "ลบห้องไม่สำเร็จ");
+      } finally {
+        $("btn-delete-group").disabled = false;
+        $("btn-leave-group").disabled = false;
+      }
     });
 
     async function runInviteSearch(includeBroad = true) {
@@ -3566,9 +4314,19 @@
 
     $("set-notify-provider").addEventListener("change", toggleProviderFields);
 
+    $("btn-rand-friend-code").addEventListener("click", () => {
+      $("set-friend-code").value = formatFriendCode(generateFriendCode());
+    });
+
     $("btn-settings").addEventListener("click", () => {
       const p = state.prefs;
       $("set-display-name").value = state.user?.displayName || "";
+      $("set-friend-code").value = state.user?.friendCode ? formatFriendCode(state.user.friendCode) : "";
+      $("set-old-password").value = "";
+      $("set-new-password").value = "";
+      $("set-new-password-confirm").value = "";
+      $("password-status").textContent = "";
+      $("password-status").classList.remove("ok");
       $("set-cover-mode").value = p.coverMode;
       $("set-notify-enabled").checked = Boolean(p.notifyEnabled);
       $("set-notify-provider").value = p.notifyProvider;
@@ -3584,6 +4342,107 @@
       toggleProviderFields();
       openModal("modal-settings");
     });
+
+    $("btn-change-password").addEventListener("click", async () => {
+      const st = $("password-status");
+      st.classList.remove("ok");
+      st.textContent = "";
+
+      if (!state.user) {
+        st.textContent = "กรุณาเข้าสู่ระบบก่อน";
+        return;
+      }
+
+      const oldPass = $("set-old-password").value;
+      const newPass = $("set-new-password").value;
+      const confirmPass = $("set-new-password-confirm").value;
+
+      if (!oldPass || !newPass || !confirmPass) {
+        st.textContent = "กรุณากรอกรหัสผ่านเดิม, รหัสผ่านใหม่ และยืนยันรหัสผ่านใหม่ให้ครบ";
+        return;
+      }
+      if (newPass.length < 6) {
+        st.textContent = "รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร";
+        return;
+      }
+      if (newPass !== confirmPass) {
+        st.textContent = "รหัสผ่านใหม่และการยืนยันไม่ตรงกัน";
+        return;
+      }
+      if (newPass === oldPass) {
+        st.textContent = "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม";
+        return;
+      }
+
+      $("btn-change-password").disabled = true;
+      try {
+        if (isCloud) {
+          if (!auth.currentUser || !auth.currentUser.email) {
+            throw new Error("ไม่พบบัญชีผู้ใช้ปัจจุบัน กรุณาเข้าสู่ระบบใหม่");
+          }
+          const cred = EmailAuthProvider.credential(auth.currentUser.email, oldPass);
+          await reauthenticateWithCredential(auth.currentUser, cred);
+          await updatePassword(auth.currentUser, newPass);
+        } else {
+          const ldb = loadLocalDB();
+          const me = ldb.users.find((u) => u.uid === state.user.uid);
+          if (!me || me.passwordHash !== hashLocalPass(oldPass)) {
+            throw new Error("รหัสผ่านปัจจุบันไม่ถูกต้อง");
+          }
+          me.passwordHash = hashLocalPass(newPass);
+          saveLocalDB(ldb);
+        }
+
+        $("set-old-password").value = "";
+        $("set-new-password").value = "";
+        $("set-new-password-confirm").value = "";
+        st.classList.add("ok");
+        st.textContent = "เปลี่ยนรหัสผ่านสำเร็จแล้ว";
+        showToast("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว");
+      } catch (err) {
+        const code = err?.code || "";
+        if (code.includes("invalid-credential") || code.includes("wrong-password")) {
+          st.textContent = "รหัสผ่านปัจจุบันไม่ถูกต้อง";
+        } else {
+          st.textContent = humanAuthError(err);
+        }
+      } finally {
+        $("btn-change-password").disabled = false;
+      }
+    });
+
+    async function syncMyProfileToRooms(newDisplayName, newFriendCode) {
+      if (!state.user) return;
+      if (isCloud) {
+        const myMeta = {
+          displayName: newDisplayName,
+          email: state.user.emailLower,
+          friendCode: newFriendCode
+        };
+        await Promise.allSettled(
+          state.rooms.map((r) =>
+            updateDoc(doc(db, "rooms", r.id), {
+              [`memberMap.${state.user.uid}`]: myMeta
+            })
+          )
+        );
+      } else {
+        const ldb = loadLocalDB();
+        let changed = false;
+        for (const lr of ldb.rooms) {
+          if (Array.isArray(lr.members) && lr.members.includes(state.user.uid)) {
+            lr.memberMap = lr.memberMap || {};
+            lr.memberMap[state.user.uid] = {
+              displayName: newDisplayName,
+              email: state.user.emailLower,
+              friendCode: newFriendCode
+            };
+            changed = true;
+          }
+        }
+        if (changed) saveLocalDB(ldb);
+      }
+    }
 
     function readSettingsForm() {
       return {
@@ -3602,38 +4461,87 @@
 
     $("btn-save-settings").addEventListener("click", async () => {
       const newName = $("set-display-name").value.trim();
+      const rawCode = $("set-friend-code").value.trim();
+      const newCode = normalizeFriendCode(rawCode);
       const st = $("settings-status");
       st.classList.remove("ok");
       st.textContent = "";
 
-      if (state.user && newName && newName !== state.user.displayName) {
-        $("btn-save-settings").disabled = true;
-        try {
-          if (isCloud) {
-            if (auth.currentUser) {
-              await updateProfile(auth.currentUser, { displayName: newName });
-            }
-            await updateDoc(doc(db, "users", state.user.uid), {
-              displayName: newName,
-              displayNameLower: newName.toLowerCase()
-            });
-          } else {
-            const ldb = loadLocalDB();
-            const me = ldb.users.find((u) => u.uid === state.user.uid);
-            if (me) {
-              me.displayName = newName;
-              me.displayNameLower = newName.toLowerCase();
-              saveLocalDB(ldb);
-            }
-          }
-          state.user.displayName = newName;
-          renderSidebarHeader();
-        } catch (err) {
-          st.textContent = err?.message || "อัปเดตชื่อที่แสดงไม่สำเร็จ";
-          $("btn-save-settings").disabled = false;
+      if (state.user) {
+        if (!newName) {
+          st.textContent = "กรุณากรอกชื่อที่แสดง";
           return;
-        } finally {
-          $("btn-save-settings").disabled = false;
+        }
+        if (!/^[A-Z0-9]{4,16}$/.test(newCode)) {
+          st.textContent = "รหัส ID ต้องเป็นตัวอักษร A-Z หรือตัวเลข 0-9 จำนวน 4–16 ตัว";
+          return;
+        }
+
+        const nameChanged = newName !== state.user.displayName;
+        const codeChanged = newCode !== state.user.friendCode;
+
+        if (nameChanged || codeChanged) {
+          $("btn-save-settings").disabled = true;
+          try {
+            if (codeChanged) {
+              if (isCloud) {
+                const dupSnap = await getDocs(
+                  query(collection(db, "users"), where("friendCode", "==", newCode), limit(5))
+                );
+                const conflict = dupSnap.docs.some((d) => d.id !== state.user.uid);
+                if (conflict) {
+                  throw new Error(`รหัส ID "${formatFriendCode(newCode)}" มีผู้ใช้งานแล้ว กรุณาเปลี่ยนใหม่`);
+                }
+              } else {
+                const ldb = loadLocalDB();
+                const conflict = ldb.users.some(
+                  (u) => u.uid !== state.user.uid && normalizeFriendCode(u.friendCode || "") === newCode
+                );
+                if (conflict) {
+                  throw new Error(`รหัส ID "${formatFriendCode(newCode)}" มีผู้ใช้งานแล้ว กรุณาเปลี่ยนใหม่`);
+                }
+              }
+            }
+
+            if (isCloud) {
+              if (nameChanged && auth.currentUser) {
+                await updateProfile(auth.currentUser, { displayName: newName });
+              }
+              const userPatch = {};
+              if (nameChanged) {
+                userPatch.displayName = newName;
+                userPatch.displayNameLower = newName.toLowerCase();
+              }
+              if (codeChanged) {
+                userPatch.friendCode = newCode;
+              }
+              if (Object.keys(userPatch).length) {
+                await updateDoc(doc(db, "users", state.user.uid), userPatch);
+              }
+            } else {
+              const ldb = loadLocalDB();
+              const me = ldb.users.find((u) => u.uid === state.user.uid);
+              if (me) {
+                me.displayName = newName;
+                me.displayNameLower = newName.toLowerCase();
+                me.friendCode = newCode;
+                saveLocalDB(ldb);
+              }
+            }
+
+            await syncMyProfileToRooms(newName, newCode);
+            state.user.displayName = newName;
+            state.user.friendCode = newCode;
+            renderSidebarHeader();
+            renderSidebarList();
+            if (state.activeRoomId) renderRoomHeader();
+          } catch (err) {
+            st.textContent = err?.message || "อัปเดตโปรไฟล์ไม่สำเร็จ";
+            $("btn-save-settings").disabled = false;
+            return;
+          } finally {
+            $("btn-save-settings").disabled = false;
+          }
         }
       }
 
