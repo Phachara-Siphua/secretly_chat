@@ -110,6 +110,7 @@
       justify-content: flex-end;
       padding: 12px;
       cursor: default;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -266,12 +267,6 @@
       background: #262e3a;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-    }
-
     .btn-full { width: 100%; }
 
     .status-msg {
@@ -306,8 +301,8 @@
     /* ================= MAIN CHAT APP ================= */
     #app-view {
       display: flex;
-      height: 100dvh;
       height: 100vh;
+      height: 100dvh;
       width: 100%;
       background: var(--bg);
     }
@@ -571,6 +566,32 @@
       gap: 10px;
     }
 
+    .load-older-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 8px;
+    }
+
+    .btn-load-older {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-load-older:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .btn-load-older:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .msg-row {
       display: flex;
       flex-direction: column;
@@ -646,6 +667,16 @@
     }
 
     .msg-file:hover { text-decoration: underline; }
+
+    .msg-expired {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      padding: 6px 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
 
     .msg-time {
       font-size: 10px;
@@ -925,7 +956,7 @@
       <p>nginx/1.24.0</p>
     </div>
 
-    <!-- Invisible/faint secret trigger (tap 5 times in 2.5s or press Ctrl+Shift+L) -->
+    <!-- Secret trigger: tap 5 times within 2.5s or press Ctrl+Shift+L -->
     <div id="stealth-trigger" aria-hidden="true">
       <div id="stealth-dot"></div>
     </div>
@@ -1100,7 +1131,8 @@
         <h3 id="info-room-name">ข้อมูลห้อง</h3>
         <button class="icon-btn modal-close" type="button">✕</button>
       </div>
-      <p id="info-room-type" class="helper" style="margin-bottom:10px;"></p>
+      <p id="info-room-type" class="helper" style="margin-bottom:6px;"></p>
+      <p class="helper" style="margin-bottom:10px;">รูปภาพและไฟล์ที่ส่งจะถูกลบอัตโนมัติหลังครบ 30 วัน (ข้อความตัวอักษรยังคงอยู่)</p>
       <div id="info-members-list" class="check-list" style="max-height:200px;"></div>
       <div id="info-invite-wrap">
         <hr class="divider" />
@@ -1220,9 +1252,12 @@
       query,
       where,
       orderBy,
+      limitToLast,
+      endBefore,
       onSnapshot,
       serverTimestamp,
-      arrayUnion
+      arrayUnion,
+      deleteField
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     /* ==============================================================
@@ -1239,7 +1274,7 @@
     };
 
     /* ==============================================================
-       2) ค่าเริ่มต้นสำหรับการแจ้งเตือนทางอีเมล (แก้ตรงนี้เพื่อให้ทุกคนใช้ได้เลย)
+       2) ค่าเริ่มต้นหน้าพราง & แจ้งเตือนอีเมล (แก้ตรงนี้เพื่อให้ทุกคนใช้ค่าเดียวกันได้เลย)
        ============================================================== */
     const DEFAULT_PREFS = {
       coverMode: "blank", // "blank" | "scenic" | "404"
@@ -1262,6 +1297,8 @@
     const LOCAL_SESSION_KEY = "sc_local_sess_v1";
     const MAX_IMAGE_DATA_BYTES = 650 * 1024;
     const MAX_FILE_RAW_BYTES = 450 * 1024;
+    const PAGE_SIZE = 50;
+    const MEDIA_TTL_MS = 30 * 24 * 60 * 60 * 1000; // ลบรูป/ไฟล์อัตโนมัติเมื่อครบ 30 วัน
 
     const isCloud = Boolean(
       FIREBASE_CONFIG.apiKey &&
@@ -1279,17 +1316,26 @@
     /* ==============================================================
        STATE
        ============================================================== */
+    const cleanedRooms = new Set();
+
     const state = {
       prefs: loadPrefs(),
       unlocked: false,
       authTab: "login",
       sidebarTab: "chats",
-      user: null,          // { uid, emailLower, displayName, friends: [] }
-      rooms: [],           // array of room objects
+      user: null,
+      rooms: [],
       activeRoomId: null,
+      liveMessages: [],
+      olderMessages: [],
       messages: [],
-      pendingAttachment: null, // { type: 'image'|'file', dataUrl, fileName, fileSize }
-      lastNotified: {},    // { [roomId]: timestamp }
+      oldestDoc: null,
+      oldestInitialized: false,
+      hasMoreOlder: false,
+      loadingOlder: false,
+      localVisibleCount: PAGE_SIZE,
+      pendingAttachment: null,
+      lastNotified: {},
       unsubUser: null,
       unsubRooms: null,
       unsubMessages: null
@@ -1318,6 +1364,11 @@
       if (typeof ts === "number") return ts;
       if (typeof ts.toMillis === "function") return ts.toMillis();
       return 0;
+    }
+
+    function toSortMillis(ts) {
+      const ms = toMillis(ts);
+      return ms > 0 ? ms : Number.MAX_SAFE_INTEGER;
     }
 
     function formatTime(ts) {
@@ -1387,7 +1438,11 @@
     }
 
     function saveLocalDB(ldb) {
-      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(ldb));
+      try {
+        localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(ldb));
+      } catch {
+        showToast("พื้นที่จัดเก็บในเบราว์เซอร์เต็ม (โหมด Local Demo)");
+      }
     }
 
     function genId(prefix = "id") {
@@ -1395,7 +1450,6 @@
     }
 
     function hashLocalPass(p) {
-      // Simple obfuscation for local demo only
       return btoa(unescape(encodeURIComponent(p)));
     }
 
@@ -1406,12 +1460,7 @@
       $("cover-blank").classList.toggle("hidden", state.prefs.coverMode !== "blank");
       $("cover-scenic").classList.toggle("hidden", state.prefs.coverMode !== "scenic");
       $("cover-404").classList.toggle("hidden", state.prefs.coverMode !== "404");
-
-      if (state.prefs.coverMode === "404") {
-        document.title = "404 Not Found";
-      } else {
-        document.title = "Document";
-      }
+      document.title = state.prefs.coverMode === "404" ? "404 Not Found" : "Document";
     }
 
     function lockToCover() {
@@ -1452,7 +1501,6 @@
 
     let lastEsc = 0;
     document.addEventListener("keydown", (e) => {
-      // Ctrl+Shift+L (or Cmd+Shift+L) unlocks or locks
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "l") {
         e.preventDefault();
         if (state.unlocked) lockToCover();
@@ -1510,6 +1558,7 @@
       $("auth-submit").textContent = isReg ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
       $("auth-name-wrap").classList.toggle("hidden", !isReg);
       $("auth-reset-btn").classList.toggle("hidden", isReg);
+      $("auth-password").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
       $("auth-error").textContent = "";
       $("auth-error").classList.remove("ok");
     }
@@ -1616,12 +1665,24 @@
       if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
     }
 
+    function resetMessageState() {
+      state.liveMessages = [];
+      state.olderMessages = [];
+      state.messages = [];
+      state.oldestDoc = null;
+      state.oldestInitialized = false;
+      state.hasMoreOlder = false;
+      state.loadingOlder = false;
+      state.localVisibleCount = PAGE_SIZE;
+    }
+
     function resetSessionUI() {
       clearSubscriptions();
+      cleanedRooms.clear();
       state.user = null;
       state.rooms = [];
       state.activeRoomId = null;
-      state.messages = [];
+      resetMessageState();
       state.pendingAttachment = null;
       $("app-view").classList.remove("in-chat");
       renderActiveRoomView();
@@ -1648,7 +1709,7 @@
         displayName: userObj.displayName || nameFromEmail(userObj.emailLower),
         friends: Array.isArray(userObj.friends) ? userObj.friends : []
       };
-      refreshLocalRooms();
+      refreshLocalRooms("bottom");
       if (state.unlocked) {
         $("auth-view").classList.add("hidden");
         $("app-view").classList.remove("hidden");
@@ -1658,7 +1719,7 @@
       renderActiveRoomView();
     }
 
-    function refreshLocalRooms() {
+    function refreshLocalRooms(scrollMode = "auto") {
       if (!state.user) return;
       const ldb = loadLocalDB();
       const freshMe = ldb.users.find((u) => u.uid === state.user.uid);
@@ -1670,8 +1731,10 @@
         .sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
       renderSidebarList();
       if (state.activeRoomId) {
-        state.messages = (ldb.messages[state.activeRoomId] || []).slice();
-        renderMessages(false);
+        const all = (ldb.messages[state.activeRoomId] || []).slice();
+        state.hasMoreOlder = all.length > state.localVisibleCount;
+        state.messages = all.slice(-state.localVisibleCount);
+        renderMessages(scrollMode);
       }
     }
 
@@ -1685,7 +1748,6 @@
         const emailLower = (fbUser.email || "").toLowerCase();
         const userRef = doc(db, "users", fbUser.uid);
 
-        // Ensure profile doc exists
         const snap = await getDoc(userRef);
         const fallbackName = fbUser.displayName || nameFromEmail(emailLower);
         if (!snap.exists()) {
@@ -1711,7 +1773,6 @@
         }
         renderSidebarHeader();
 
-        // Watch own user profile (friends list updates)
         state.unsubUser = onSnapshot(userRef, (d) => {
           if (!d.exists()) return;
           const data = d.data();
@@ -1721,7 +1782,6 @@
           if (state.sidebarTab === "friends") renderSidebarList();
         }, (err) => console.warn(err));
 
-        // Watch rooms (no orderBy to avoid composite index requirement)
         const rq = query(collection(db, "rooms"), where("members", "array-contains", fbUser.uid));
         state.unsubRooms = onSnapshot(rq, (qs) => {
           const arr = [];
@@ -1743,7 +1803,7 @@
         if (found) enterSignedInLocal(found);
       }
       window.addEventListener("storage", (e) => {
-        if (e.key === LOCAL_DB_KEY && state.user) refreshLocalRooms();
+        if (e.key === LOCAL_DB_KEY && state.user) refreshLocalRooms("auto");
       });
     }
 
@@ -1941,17 +2001,140 @@
           });
           saveLocalDB(ldb);
         }
-        refreshLocalRooms();
+        refreshLocalRooms("bottom");
       }
       return dmId;
     }
 
     /* ==============================================================
-       OPEN ROOM & MESSAGES
+       OPEN ROOM, PAGINATION & 30-DAY MEDIA AUTO-CLEANUP
        ============================================================== */
+    function mergeCloudMessages() {
+      const map = new Map();
+      for (const m of state.olderMessages) map.set(m.id, m);
+      for (const m of state.liveMessages) map.set(m.id, m);
+      state.messages = Array.from(map.values()).sort(
+        (a, b) => toSortMillis(a.createdAt) - toSortMillis(b.createdAt)
+      );
+    }
+
+    async function cleanupExpiredMedia(roomId) {
+      if (!roomId || cleanedRooms.has(roomId)) return;
+      cleanedRooms.add(roomId);
+      const now = Date.now();
+
+      if (isCloud) {
+        try {
+          const expQ = query(
+            collection(db, "rooms", roomId, "messages"),
+            where("mediaExpireAt", "<=", now)
+          );
+          const snap = await getDocs(expQ);
+          let updatedOlder = false;
+          for (const d of snap.docs) {
+            try {
+              await updateDoc(d.ref, {
+                imageData: deleteField(),
+                fileData: deleteField(),
+                mediaExpireAt: deleteField(),
+                mediaExpired: true
+              });
+              const idx = state.olderMessages.findIndex((m) => m.id === d.id);
+              if (idx !== -1) {
+                const copy = { ...state.olderMessages[idx], mediaExpired: true };
+                delete copy.imageData;
+                delete copy.fileData;
+                delete copy.mediaExpireAt;
+                state.olderMessages[idx] = copy;
+                updatedOlder = true;
+              }
+            } catch {
+              // ข้ามไปก่อนหากนาฬิกาเครื่องเร็วกว่าเซิร์ฟเวอร์
+            }
+          }
+          if (updatedOlder && state.activeRoomId === roomId) {
+            mergeCloudMessages();
+            renderMessages("preserve");
+          }
+        } catch (err) {
+          cleanedRooms.delete(roomId);
+          console.warn("Cleanup failed:", err);
+        }
+        return;
+      }
+
+      const ldb = loadLocalDB();
+      const arr = ldb.messages[roomId] || [];
+      let changed = false;
+      for (const m of arr) {
+        if (m.mediaExpireAt && m.mediaExpireAt <= now && !m.mediaExpired) {
+          delete m.imageData;
+          delete m.fileData;
+          delete m.mediaExpireAt;
+          m.mediaExpired = true;
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveLocalDB(ldb);
+        if (state.activeRoomId === roomId) {
+          refreshLocalRooms("preserve");
+        }
+      }
+    }
+
+    async function loadOlderMessages() {
+      if (!state.activeRoomId || state.loadingOlder || !state.hasMoreOlder) return;
+      const roomId = state.activeRoomId;
+      state.loadingOlder = true;
+      const btn = $("btn-load-older");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "กำลังโหลด...";
+      }
+
+      try {
+        if (isCloud) {
+          if (!state.oldestDoc) {
+            state.hasMoreOlder = false;
+            renderMessages("preserve");
+            return;
+          }
+          const olderQ = query(
+            collection(db, "rooms", roomId, "messages"),
+            orderBy("createdAt", "asc"),
+            endBefore(state.oldestDoc),
+            limitToLast(PAGE_SIZE)
+          );
+          const snap = await getDocs(olderQ);
+          if (state.activeRoomId !== roomId) return;
+
+          if (snap.empty) {
+            state.hasMoreOlder = false;
+          } else {
+            const batch = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            state.olderMessages = [...batch, ...state.olderMessages];
+            state.oldestDoc = snap.docs[0];
+            state.hasMoreOlder = snap.size >= PAGE_SIZE;
+          }
+          mergeCloudMessages();
+          renderMessages("preserve");
+        } else {
+          state.localVisibleCount += PAGE_SIZE;
+          refreshLocalRooms("preserve");
+        }
+      } catch (err) {
+        showToast("โหลดข้อความเก่าไม่สำเร็จ");
+        console.error(err);
+      } finally {
+        state.loadingOlder = false;
+      }
+    }
+
     function openRoom(roomId) {
       state.activeRoomId = roomId;
       state.pendingAttachment = null;
+      resetMessageState();
       renderPendingAttachment();
       $("app-view").classList.add("in-chat");
       renderSidebarList();
@@ -1963,21 +2146,48 @@
       }
 
       if (isCloud) {
-        const mq = query(collection(db, "rooms", roomId, "messages"), orderBy("createdAt", "asc"));
+        const mq = query(
+          collection(db, "rooms", roomId, "messages"),
+          orderBy("createdAt", "asc"),
+          limitToLast(PAGE_SIZE)
+        );
         state.unsubMessages = onSnapshot(mq, (qs) => {
-          const list = [];
-          qs.forEach((d) => list.push({ id: d.id, ...d.data() }));
-          state.messages = list;
-          renderMessages(true);
+          const isInitial = !state.oldestInitialized;
+          const prevLive = state.liveMessages;
+          const newLive = [];
+          qs.forEach((d) => newLive.push({ id: d.id, ...d.data() }));
+
+          // เก็บข้อความเก่าที่หลุดออกจากกรอบ limitToLast(50) เมื่อมีข้อความใหม่เข้ามา
+          if (!isInitial && newLive.length >= PAGE_SIZE && prevLive.length) {
+            const firstNewMs = toSortMillis(newLive[0].createdAt);
+            const newIdSet = new Set(newLive.map((m) => m.id));
+            const olderIdSet = new Set(state.olderMessages.map((m) => m.id));
+            const evicted = prevLive.filter(
+              (m) => !newIdSet.has(m.id) && !olderIdSet.has(m.id) && toSortMillis(m.createdAt) < firstNewMs
+            );
+            if (evicted.length) {
+              state.olderMessages = [...state.olderMessages, ...evicted];
+            }
+          }
+
+          if (isInitial) {
+            state.oldestInitialized = true;
+            state.oldestDoc = qs.docs[0] || null;
+            state.hasMoreOlder = qs.size >= PAGE_SIZE;
+          }
+
+          state.liveMessages = newLive;
+          mergeCloudMessages();
+          renderMessages(isInitial ? "bottom" : "auto");
         }, (err) => {
           showToast("ไม่สามารถโหลดข้อความได้");
           console.error(err);
         });
       } else {
-        const ldb = loadLocalDB();
-        state.messages = (ldb.messages[roomId] || []).slice();
-        renderMessages(true);
+        refreshLocalRooms("bottom");
       }
+
+      cleanupExpiredMedia(roomId);
     }
 
     $("btn-back-list").addEventListener("click", () => {
@@ -2005,8 +2215,10 @@
         : (room.memberEmails || []).find((e) => e !== state.user?.emailLower) || "แชตส่วนตัว";
     }
 
-    function renderMessages(forceScroll) {
+    function renderMessages(scrollMode = "auto") {
       const box = $("messages");
+      const prevScrollHeight = box.scrollHeight;
+      const prevScrollTop = box.scrollTop;
       const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
       const room = state.rooms.find((r) => r.id === state.activeRoomId);
       const isGroup = room?.type === "group";
@@ -2016,19 +2228,32 @@
         return;
       }
 
-      box.innerHTML = state.messages.map((m) => {
+      const loadOlderHtml = state.hasMoreOlder
+        ? `<div class="load-older-wrap"><button id="btn-load-older" class="btn-load-older" type="button">โหลดข้อความเก่าเพิ่มเติม</button></div>`
+        : "";
+
+      const msgsHtml = state.messages.map((m) => {
         const mine = m.senderId === state.user?.uid;
         let mediaHtml = "";
-        if (m.imageData) {
-          const src = safeDataUrl(m.imageData, "data:image/");
-          if (src) mediaHtml += `<img class="msg-image" src="${src}" alt="image" data-zoom="1" />`;
-        }
-        if (m.fileData && m.fileName) {
-          const href = safeDataUrl(m.fileData, "data:");
-          if (href) {
-            mediaHtml += `<a class="msg-file" href="${href}" download="${escapeHtml(m.fileName)}">📎 ${escapeHtml(m.fileName)} ${m.fileSize ? `(${escapeHtml(formatBytes(m.fileSize))})` : ""}</a>`;
+
+        if (m.mediaExpired) {
+          const label = m.mediaExpiredType === "file"
+            ? `📎 ไฟล์${m.fileName ? ` ${escapeHtml(m.fileName)}` : ""} หมดอายุแล้ว (เกิน 30 วัน)`
+            : "🖼 รูปภาพหมดอายุแล้ว (เกิน 30 วัน)";
+          mediaHtml += `<div class="msg-expired">${label}</div>`;
+        } else {
+          if (m.imageData) {
+            const src = safeDataUrl(m.imageData, "data:image/");
+            if (src) mediaHtml += `<img class="msg-image" src="${src}" alt="image" data-zoom="1" />`;
+          }
+          if (m.fileData && m.fileName) {
+            const href = safeDataUrl(m.fileData, "data:");
+            if (href) {
+              mediaHtml += `<a class="msg-file" href="${href}" download="${escapeHtml(m.fileName)}">📎 ${escapeHtml(m.fileName)} ${m.fileSize ? `(${escapeHtml(formatBytes(m.fileSize))})` : ""}</a>`;
+            }
           }
         }
+
         const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : "";
         const senderLabel = (!mine && isGroup) ? `<div class="msg-sender">${escapeHtml(m.senderName || "สมาชิก")}</div>` : "";
         const delBtn = mine ? `<button class="msg-del" type="button" data-del-msg="${escapeHtml(m.id)}" title="ลบข้อความ">🗑</button>` : "";
@@ -2045,12 +2270,20 @@
         `;
       }).join("");
 
-      if (forceScroll || nearBottom) {
+      box.innerHTML = loadOlderHtml + msgsHtml;
+
+      if (scrollMode === "preserve") {
+        box.scrollTop = box.scrollHeight - prevScrollHeight + prevScrollTop;
+      } else if (scrollMode === "bottom" || nearBottom) {
         box.scrollTop = box.scrollHeight;
       }
     }
 
     $("messages").addEventListener("click", async (e) => {
+      if (e.target.closest("#btn-load-older")) {
+        loadOlderMessages();
+        return;
+      }
       const img = e.target.closest("img[data-zoom]");
       if (img) {
         $("lightbox-img").src = img.src;
@@ -2064,12 +2297,16 @@
         try {
           if (isCloud) {
             await deleteDoc(doc(db, "rooms", state.activeRoomId, "messages", msgId));
+            state.olderMessages = state.olderMessages.filter((m) => m.id !== msgId);
+            state.liveMessages = state.liveMessages.filter((m) => m.id !== msgId);
+            mergeCloudMessages();
+            renderMessages("preserve");
           } else {
             const ldb = loadLocalDB();
             const arr = ldb.messages[state.activeRoomId] || [];
             ldb.messages[state.activeRoomId] = arr.filter((m) => m.id !== msgId);
             saveLocalDB(ldb);
-            refreshLocalRooms();
+            refreshLocalRooms("preserve");
           }
         } catch {
           showToast("ลบข้อความไม่สำเร็จ");
@@ -2181,7 +2418,6 @@
       renderPendingAttachment();
     });
 
-    // Paste image (Ctrl+V)
     document.addEventListener("paste", (e) => {
       if (!state.unlocked || !state.activeRoomId) return;
       const items = e.clipboardData?.items || [];
@@ -2197,7 +2433,6 @@
       }
     });
 
-    // Drag & Drop
     let dragCounter = 0;
     const chatMain = $("chat-main");
     chatMain.addEventListener("dragenter", (e) => {
@@ -2226,6 +2461,13 @@
     /* ==============================================================
        SEND MESSAGE + EMAIL NOTIFICATION
        ============================================================== */
+    function autoResizeInput() {
+      const el = $("msg-input");
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 120) + "px";
+    }
+
+    $("msg-input").addEventListener("input", autoResizeInput);
     $("msg-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
@@ -2242,6 +2484,7 @@
 
       const room = state.rooms.find((r) => r.id === state.activeRoomId);
       const preview = text || (att?.type === "image" ? "[รูปภาพ]" : `[ไฟล์] ${att?.fileName || ""}`);
+      const hasMedia = Boolean(att && (att.type === "image" || att.type === "file"));
 
       const payload = {
         senderId: state.user.uid,
@@ -2251,7 +2494,11 @@
         imageData: att?.type === "image" ? att.dataUrl : "",
         fileData: att?.type === "file" ? att.dataUrl : "",
         fileName: att?.type === "file" ? att.fileName : "",
-        fileSize: att?.type === "file" ? att.fileSize : 0
+        fileSize: att?.type === "file" ? att.fileSize : 0,
+        ...(hasMedia ? {
+          mediaExpireAt: Date.now() + MEDIA_TTL_MS,
+          mediaExpiredType: att.type
+        } : {})
       };
 
       $("btn-send").disabled = true;
@@ -2279,10 +2526,11 @@
             lr.updatedAt = Date.now();
           }
           saveLocalDB(ldb);
-          refreshLocalRooms();
+          refreshLocalRooms("bottom");
         }
 
         $("msg-input").value = "";
+        autoResizeInput();
         state.pendingAttachment = null;
         renderPendingAttachment();
 
@@ -2300,7 +2548,6 @@
       if (!recipients.length) return;
       if (prefs.notifyProvider === "gas") {
         if (!prefs.gasUrl) throw new Error("ยังไม่ได้ใส่ Apps Script Web App URL");
-        // text/plain + no-cors avoids CORS preflight error on Apps Script
         await fetch(prefs.gasUrl, {
           method: "POST",
           mode: "no-cors",
@@ -2484,7 +2731,7 @@
           const ldb = loadLocalDB();
           ldb.rooms.push({ id: newId, ...roomData, updatedAt: Date.now() });
           saveLocalDB(ldb);
-          refreshLocalRooms();
+          refreshLocalRooms("bottom");
         }
         closeAllModals();
         openRoom(newId);
@@ -2562,7 +2809,7 @@
             lr.memberMap = { ...(lr.memberMap || {}), [found.uid]: { displayName: found.displayName, email: found.email } };
             saveLocalDB(ldb);
           }
-          refreshLocalRooms();
+          refreshLocalRooms("auto");
         }
         closeAllModals();
         showToast(`เชิญ ${found.displayName} เข้ากลุ่มแล้ว`);
