@@ -1264,8 +1264,7 @@
        1) ตั้งค่า Firebase (วางค่าจาก Firebase Console เพื่อใช้ออนไลน์ข้ามเครื่อง)
           หากเว้นว่างไว้ เว็บจะทำงานเป็น Local Demo Mode อัตโนมัติ
        ============================================================== */
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-    const firebaseConfig = {
+    const FIREBASE_CONFIG = {
       apiKey: "AIzaSyC8p_cuWCtO6wv4pnf-LS8zb9HTiKNRviQ",
       authDomain: "secretly-chat-664c8.firebaseapp.com",
       projectId: "secretly-chat-664c8",
@@ -1282,7 +1281,7 @@
       coverMode: "blank", // "blank" | "scenic" | "404"
       notifyEnabled: true,
       notifyProvider: "gas", // "gas" | "emailjs"
-      gasUrl: "",
+      gasUrl: "https://script.google.com/macros/s/AKfycbzIefDMqxif8ahpdVW_PCbylJmyFOYb670jZNsUJ978M7--YG06cTiAVP7WqDXgC_yd/exec",
       ejsService: "",
       ejsTemplate: "",
       ejsKey: "",
