@@ -1650,7 +1650,7 @@
       <div class="section-subtitle">เสียงแจ้งเตือนข้อความใหม่</div>
       <label class="checkbox-line">
         <input id="set-sound-enabled" type="checkbox" />
-        <span>เปิดเสียงเมื่อมีข้อความใหม่ (เล่นได้ทุกหน้าในเว็บ)</span>
+        <span>เปิดเสียงเมื่อมีข้อความใหม่ (เล่นได้ทุกหน้าในเว็บ รวมหน้าจอพราง)</span>
       </label>
       <div class="field">
         <label for="set-sound-type">รูปแบบเสียง</label>
@@ -2077,14 +2077,12 @@
     function playNotifySound({ prefs = state.prefs, force = false } = {}) {
       const p = prefs || state.prefs || DEFAULT_PREFS;
       if (!force && !p.notifySoundEnabled) return;
-      if (!force && !state.unlocked) return;
       const vol = clampVolume(p.notifySoundVolume);
       if (vol <= 0) return;
       playTonePattern(p.notifySoundType || "chime", vol);
     }
 
     function playIncomingSound() {
-      if (!state.unlocked) return;
       const now = Date.now();
       if (now - lastIncomingSoundAt < 700) return;
       lastIncomingSoundAt = now;
@@ -2094,7 +2092,7 @@
     // ปลดล็อก AudioContext เมื่อผู้ใช้แตะ/พิมพ์ (นโยบาย autoplay ของเบราว์เซอร์)
     ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
       document.addEventListener(evt, () => {
-        if (state.unlocked) ensureAudio();
+        ensureAudio();
       }, { passive: true });
     });
 
@@ -2628,7 +2626,7 @@
         const lastMsg = roomMsgs[roomMsgs.length - 1] || null;
         nextSnap[r.id] = { count: roomMsgs.length, lastId: lastMsg?.id || "" };
         const prev = prevSnap?.[r.id];
-        if (prev && state.unlocked) {
+        if (prev) {
           let newMsgs = [];
           if (prev.lastId) {
             const idx = roomMsgs.findIndex((m) => m.id === prev.lastId);
@@ -2867,7 +2865,7 @@
           if (gotNewLiveAlert && state.unlocked) {
             showToast("มีข้อความแจ้งเตือนใหม่");
           }
-          if (gotSoundAlert && state.unlocked) {
+          if (gotSoundAlert) {
             playIncomingSound();
           }
         }, (err) => {
@@ -3497,7 +3495,7 @@
           state.liveMessages = newLive;
           mergeCloudMessages();
           renderMessages(isInitial ? "bottom" : "auto");
-          if (hasNewIncoming && state.unlocked) {
+          if (hasNewIncoming) {
             playIncomingSound();
           }
           if (state.unlocked && isRoomVisibleInUI(roomId)) {
