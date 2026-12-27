@@ -1130,6 +1130,11 @@
       font-size: 11px;
     }
 
+    .mention-item .avatar.all-avatar {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      font-size: 13px;
+    }
+
     .mention-item-name {
       font-weight: 600;
     }
@@ -1605,7 +1610,7 @@
         <button id="btn-attach" class="icon-btn" type="button" title="แนบรูปหรือไฟล์">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </button>
-        <textarea id="msg-input" rows="1" placeholder="พิมพ์ข้อความ... พิมพ์ @ เพื่อกล่าวถึงสมาชิก (วางรูปด้วย Ctrl+V ได้)"></textarea>
+        <textarea id="msg-input" rows="1" placeholder="พิมพ์ข้อความ... พิมพ์ @ เพื่อกล่าวถึงสมาชิก (ในกลุ่มใช้ @all ถึงทุกคน)"></textarea>
         <button id="btn-send" class="btn btn-primary" type="submit">ส่ง</button>
       </form>
     </main>
@@ -1962,7 +1967,7 @@
       replyTo: null,
       localMsgSnap: null,
       activeReadSig: "",
-      mentionState: { open: false, items: [], index: 0, start: 0, end: 0 },
+      mentionState: { open: false, items: [], index: 0, start: 0, end: 0, query: "" },
       lastNotified: {},
       friendSearchResults: [],
       inviteSearchResults: [],
@@ -3723,10 +3728,20 @@
       const mentions = Array.isArray(m.mentions)
         ? m.mentions.filter((x) => x && typeof x === "object" && typeof x.name === "string" && x.name.trim())
         : [];
-      if (!mentions.length) return `<div>${escapeHtml(raw)}</div>`;
+      const mentionAll = Boolean(m.mentionAll);
+      const tokenMap = new Map();
+      for (const x of mentions) {
+        const nm = x.name.trim();
+        tokenMap.set(nm.toLowerCase(), nm);
+      }
+      if (mentionAll) {
+        tokenMap.set("all", "all");
+        tokenMap.set("ทุกคน", "ทุกคน");
+      }
+      if (!tokenMap.size) return `<div>${escapeHtml(raw)}</div>`;
 
-      const names = Array.from(new Set(mentions.map((x) => x.name.trim()))).sort((a, b) => b.length - a.length);
-      const re = new RegExp(`@(${names.map(escapeRegExp).join("|")})`, "gi");
+      const tokens = Array.from(tokenMap.values()).sort((a, b) => b.length - a.length);
+      const re = new RegExp(`@(${tokens.map(escapeRegExp).join("|")})`, "gi");
       const myUid = state.user?.uid || "";
       let html = "";
       let last = 0;
@@ -3740,9 +3755,10 @@
         const boundaryAfter = !nextCh || /[\s.,!?;:()[\]{}"']/.test(nextCh);
         if (!boundaryBefore || !boundaryAfter) continue;
         const matchedNameLower = match[1].toLowerCase();
-        const isMe = mentions.some(
-          (x) => x.uid === myUid && x.name.trim().toLowerCase() === matchedNameLower
-        );
+        const isAllToken = mentionAll && (matchedNameLower === "all" || matchedNameLower === "ทุกคน");
+        const isMe = isAllToken
+          ? mentions.some((x) => x.uid === myUid)
+          : mentions.some((x) => x.uid === myUid && x.name.trim().toLowerCase() === matchedNameLower);
         html += escapeHtml(raw.slice(last, idx));
         html += `<span class="mention${isMe ? " mention-me" : ""}">@${escapeHtml(match[1])}</span>`;
         last = end;
@@ -3751,22 +3767,47 @@
       return `<div class="msg-text">${html}</div>`;
     }
 
-    // ตรวจหา @ชื่อ ของสมาชิกในห้องจากข้อความที่จะส่ง
+    // ตรวจหา @ชื่อ ของสมาชิกในห้องจากข้อความที่จะส่ง (รองรับ @all / @ทุกคน ในกลุ่ม)
     function detectMentionTargets(text, room) {
       const raw = String(text || "");
-      if (!raw || !room) return [];
+      const result = { mentions: [], mentionAll: false };
+      if (!raw || !room) return result;
       const candidates = Object.entries(room.memberMap || {})
-        .map(([uid, meta]) => ({ uid, name: String(meta?.displayName || "").trim() }))
+        .map(([uid, meta]) => ({
+          uid,
+          name: String(meta?.displayName || "").trim() || (meta?.email ? nameFromEmail(meta.email) : "")
+        }))
         .filter((c) => c.name && c.uid !== state.user?.uid)
         .sort((a, b) => b.name.length - a.name.length);
-      if (!candidates.length) return [];
+      if (!candidates.length) return result;
 
       const lowerText = raw.toLowerCase();
-      const consumed = new Array(raw.length).fill(false);
-      const found = [];
-      const seen = new Set();
       const isBoundary = (ch) => !ch || /[\s.,!?;:()[\]{}"']/.test(ch);
 
+      if (room.type === "group") {
+        for (const token of ["@all", "@ทุกคน"]) {
+          let from = 0;
+          while (from <= lowerText.length) {
+            const idx = lowerText.indexOf(token, from);
+            if (idx === -1) break;
+            const end = idx + token.length;
+            if (isBoundary(idx > 0 ? raw[idx - 1] : "") && isBoundary(raw[end] || "")) {
+              result.mentionAll = true;
+              break;
+            }
+            from = idx + 1;
+          }
+          if (result.mentionAll) break;
+        }
+      }
+
+      if (result.mentionAll) {
+        result.mentions = candidates.map((c) => ({ uid: c.uid, name: c.name }));
+        return result;
+      }
+
+      const consumed = new Array(raw.length).fill(false);
+      const seen = new Set();
       for (const c of candidates) {
         const needle = ("@" + c.name).toLowerCase();
         let from = 0;
@@ -3782,19 +3823,19 @@
             for (let k = idx; k < end; k++) consumed[k] = true;
             if (!seen.has(c.uid)) {
               seen.add(c.uid);
-              found.push({ uid: c.uid, name: c.name });
+              result.mentions.push({ uid: c.uid, name: c.name });
             }
           }
           from = idx + 1;
         }
       }
-      return found;
+      return result;
     }
 
     function getMentionCandidates(room, query) {
       if (!room) return [];
       const ql = String(query || "").trim().toLowerCase();
-      return Object.entries(room.memberMap || {})
+      const members = Object.entries(room.memberMap || {})
         .map(([uid, meta]) => ({
           uid,
           name: String(meta?.displayName || "").trim() || (meta?.email ? nameFromEmail(meta.email) : ""),
@@ -3806,8 +3847,17 @@
           const bStarts = b.name.toLowerCase().startsWith(ql) ? 0 : 1;
           if (aStarts !== bStarts) return aStarts - bStarts;
           return a.name.localeCompare(b.name, "th");
-        })
-        .slice(0, 8);
+        });
+      if (room.type === "group" && (!ql || "all".includes(ql) || "ทุกคน".includes(ql) || "ทุกคนในกลุ่ม".includes(ql))) {
+        members.unshift({
+          uid: "__all__",
+          name: "ทุกคน",
+          label: "ทุกคนในกลุ่ม",
+          email: "@all หรือ @ทุกคน",
+          isAll: true
+        });
+      }
+      return members.slice(0, 8);
     }
 
     function getReadSignature(room) {
@@ -3968,7 +4018,8 @@
         const senderLabel = (!mine && isGroup) ? `<div class="msg-sender">${escapeHtml(m.senderName || "สมาชิก")}</div>` : "";
         const mentionList = Array.isArray(m.mentions) ? m.mentions : [];
         const mentionsMe = !mine && mentionList.some((x) => x && x.uid === state.user?.uid);
-        const mentionTagHtml = mentionsMe ? `<div class="mention-tag">📣 คุณถูกกล่าวถึง</div>` : "";
+        const mentionTagText = m.mentionAll ? "📣 กล่าวถึงทุกคนในกลุ่ม" : "📣 คุณถูกกล่าวถึง";
+        const mentionTagHtml = mentionsMe ? `<div class="mention-tag">${mentionTagText}</div>` : "";
         const delBtn = mine ? `<button class="msg-del" type="button" data-del-msg="${escapeHtml(m.id)}" title="ลบข้อความ">🗑</button>` : "";
         const replyBtn = m.id
           ? `<button class="msg-reply" type="button" data-reply-msg="${escapeHtml(m.id)}" title="ตอบกลับข้อความนี้">↩</button>`
@@ -4279,9 +4330,9 @@
       pop.classList.remove("hidden");
       pop.innerHTML = ms.items.map((it, i) => `
         <button type="button" class="mention-item ${i === ms.index ? "active" : ""}" data-mention-idx="${i}">
-          <span class="avatar">${escapeHtml(initials(it.name))}</span>
+          <span class="avatar${it.isAll ? " all-avatar" : ""}">${it.isAll ? "👥" : escapeHtml(initials(it.name))}</span>
           <span>
-            <span class="mention-item-name">${escapeHtml(it.name)}</span>
+            <span class="mention-item-name">${escapeHtml(it.label || it.name)}</span>
             <span class="mention-item-sub">${escapeHtml(it.email)}</span>
           </span>
         </button>
@@ -4323,7 +4374,8 @@
         items,
         index: Math.min(Math.max(0, prevIdx), items.length - 1),
         start,
-        end: pos
+        end: pos,
+        query: rawQuery.trim()
       };
       renderMentionPopup();
     }
@@ -4334,7 +4386,12 @@
       const item = ms.items[index];
       const input = $("msg-input");
       const value = input.value;
-      const insert = `@${item.name} `;
+      let token = item.name;
+      if (item.isAll) {
+        const q = String(ms.query || "").trim().toLowerCase();
+        token = (q === "ทุกคน" || q === "ทุกคนในกลุ่ม") ? "ทุกคน" : "all";
+      }
+      const insert = `@${token} `;
       input.value = value.slice(0, ms.start) + insert + value.slice(ms.end);
       const caret = ms.start + insert.length;
       input.setSelectionRange(caret, caret);
@@ -4407,7 +4464,7 @@
       const preview = text || (att?.type === "image" ? "[รูปภาพ]" : `[ไฟล์] ${att?.fileName || ""}`);
       const hasMedia = Boolean(att && (att.type === "image" || att.type === "file"));
       const replySnapshot = state.replyTo ? { ...state.replyTo } : null;
-      const mentionTargets = detectMentionTargets(text, room);
+      const mentionInfo = detectMentionTargets(text, room);
 
       const payload = {
         senderId: state.user.uid,
@@ -4419,7 +4476,8 @@
         fileName: att?.type === "file" ? att.fileName : "",
         fileSize: att?.type === "file" ? att.fileSize : 0,
         ...(replySnapshot ? { replyTo: replySnapshot } : {}),
-        ...(mentionTargets.length ? { mentions: mentionTargets } : {}),
+        ...(mentionInfo.mentions.length ? { mentions: mentionInfo.mentions } : {}),
+        ...(mentionInfo.mentionAll ? { mentionAll: true } : {}),
         ...(hasMedia ? {
           mediaExpireAt: Date.now() + MEDIA_TTL_MS,
           mediaExpiredType: att.type
