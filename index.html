@@ -906,6 +906,63 @@
     .msg-row:hover .msg-del { opacity: 0.8; }
     .msg-del:hover { color: var(--danger); opacity: 1; }
 
+    .msg-reply {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 5px;
+      opacity: 0.45;
+      transition: opacity 0.15s, color 0.15s;
+    }
+
+    .msg-row:hover .msg-reply { opacity: 0.9; }
+    .msg-reply:hover { color: var(--accent); opacity: 1; }
+
+    .reply-quote {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      text-align: left;
+      font: inherit;
+      font-size: 12px;
+      white-space: normal;
+      border: 0;
+      border-left: 3px solid var(--accent);
+      background: rgba(0, 0, 0, 0.24);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .reply-quote:hover { background: rgba(0, 0, 0, 0.36); }
+
+    .reply-quote-name {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-bottom: 1px;
+    }
+
+    .reply-quote-text {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 230px;
+    }
+
+    .msg-row.msg-highlight .bubble {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     /* Drop Overlay */
     #drop-overlay {
       position: absolute;
@@ -941,6 +998,36 @@
 
     #pending-name {
       flex: 1;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Reply Preview Bar */
+    #reply-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+    }
+
+    #reply-bar-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #reply-bar-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    #reply-bar-text {
       font-size: 12px;
       color: var(--muted);
       overflow: hidden;
@@ -1222,6 +1309,10 @@
       .msg-del {
         opacity: 0.6;
       }
+
+      .msg-reply {
+        opacity: 0.7;
+      }
     }
   </style>
 </head>
@@ -1394,6 +1485,14 @@
         <button id="btn-cancel-pending" class="icon-btn danger" type="button" title="ยกเลิกไฟล์">✕</button>
       </div>
 
+      <div id="reply-bar" class="hidden">
+        <div id="reply-bar-body">
+          <div id="reply-bar-title">ตอบกลับ</div>
+          <div id="reply-bar-text"></div>
+        </div>
+        <button id="btn-cancel-reply" class="icon-btn danger" type="button" title="ยกเลิกการตอบกลับ">✕</button>
+      </div>
+
       <form id="composer" class="hidden">
         <input id="file-input" type="file" class="hidden" accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.csv,.zip,.json" />
         <button id="btn-attach" class="icon-btn" type="button" title="แนบรูปหรือไฟล์">
@@ -1497,7 +1596,7 @@
     <!-- Settings -->
     <div id="modal-settings" class="modal hidden">
       <div class="modal-head">
-        <h3>ตั้งค่าโปรไฟล์, หน้าพราง & แจ้งเตือนอีเมล</h3>
+        <h3>ตั้งค่าโปรไฟล์, หน้าพราง, เสียง & แจ้งเตือนอีเมล</h3>
         <button class="icon-btn modal-close" type="button">✕</button>
       </div>
 
@@ -1545,6 +1644,28 @@
         </select>
         <p class="helper">ปลดล็อก: แตะมุมขวาล่าง 5 ครั้งภายใน 2.5 วิ หรือกด Ctrl+Shift+L | ล็อกกลับ: กด Esc 2 ครั้ง</p>
       </div>
+
+      <hr class="divider" />
+
+      <div class="section-subtitle">เสียงแจ้งเตือนข้อความใหม่</div>
+      <label class="checkbox-line">
+        <input id="set-sound-enabled" type="checkbox" />
+        <span>เปิดเสียงเมื่อมีข้อความใหม่ (เล่นได้ทุกหน้าในเว็บ)</span>
+      </label>
+      <div class="field">
+        <label for="set-sound-type">รูปแบบเสียง</label>
+        <select id="set-sound-type" class="input">
+          <option value="chime">Chime (สองโน้ต)</option>
+          <option value="pop">Pop (สั้น)</option>
+          <option value="bell">Bell (กระดิ่ง)</option>
+          <option value="ping">Ping</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="set-sound-volume">ระดับเสียง: <span id="set-sound-volume-label">70%</span></label>
+        <input id="set-sound-volume" type="range" min="0" max="100" step="1" value="70" style="width:100%;" />
+      </div>
+      <button id="btn-test-sound" class="btn btn-ghost btn-full btn-sm" type="button" style="margin-bottom:6px;">🔔 ทดสอบเสียง</button>
 
       <hr class="divider" />
 
@@ -1668,6 +1789,9 @@
        ============================================================== */
     const DEFAULT_PREFS = {
       coverMode: "blank", // "blank" | "scenic" | "404"
+      notifySoundEnabled: true,
+      notifySoundType: "chime", // "chime" | "pop" | "bell" | "ping"
+      notifySoundVolume: 0.7, // 0..1
       notifyEnabled: true,
       notifyProvider: "gas", // "gas" | "emailjs"
       gasUrl: "https://script.google.com/macros/s/AKfycbzIefDMqxif8ahpdVW_PCbylJmyFOYb670jZNsUJ978M7--YG06cTiAVP7WqDXgC_yd/exec",
@@ -1728,6 +1852,8 @@
       loadingOlder: false,
       localVisibleCount: PAGE_SIZE,
       pendingAttachment: null,
+      replyTo: null,
+      localMsgSnap: null,
       lastNotified: {},
       friendSearchResults: [],
       inviteSearchResults: [],
@@ -1871,6 +1997,106 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     }
+
+    /* ==============================================================
+       NOTIFICATION SOUND (Web Audio API — ไม่ต้องโหลดไฟล์เสียง)
+       ============================================================== */
+    let audioCtx = null;
+    let lastIncomingSoundAt = 0;
+
+    function ensureAudio() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        try {
+          audioCtx = new AC();
+        } catch {
+          return null;
+        }
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function clampVolume(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return DEFAULT_PREFS.notifySoundVolume;
+      return Math.max(0, Math.min(1, n));
+    }
+
+    function playTonePattern(type, volume) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const patterns = {
+        chime: [
+          { f: 880, at: 0, dur: 0.18, wave: "sine", gain: 0.5 },
+          { f: 1318.51, at: 0.12, dur: 0.3, wave: "sine", gain: 0.45 }
+        ],
+        pop: [
+          { f: 620, at: 0, dur: 0.12, wave: "triangle", gain: 0.6, slideTo: 320 }
+        ],
+        bell: [
+          { f: 1046.5, at: 0, dur: 0.55, wave: "sine", gain: 0.42 },
+          { f: 2093, at: 0, dur: 0.35, wave: "sine", gain: 0.16 },
+          { f: 1567.98, at: 0.02, dur: 0.42, wave: "triangle", gain: 0.12 }
+        ],
+        ping: [
+          { f: 1320, at: 0, dur: 0.22, wave: "sine", gain: 0.42 },
+          { f: 1760, at: 0.09, dur: 0.26, wave: "sine", gain: 0.34 }
+        ]
+      };
+      const notes = patterns[type] || patterns.chime;
+      const now = ctx.currentTime;
+      const master = ctx.createGain();
+      master.gain.value = clampVolume(volume);
+      master.connect(ctx.destination);
+      for (const n of notes) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = n.wave || "sine";
+        const start = now + (n.at || 0);
+        osc.frequency.setValueAtTime(n.f, start);
+        if (n.slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(n.slideTo, start + n.dur);
+        }
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (n.gain || 0.4) * 0.9), start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + n.dur);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(start);
+        osc.stop(start + n.dur + 0.04);
+      }
+      setTimeout(() => {
+        try { master.disconnect(); } catch { /* ignore */ }
+      }, 1200);
+    }
+
+    function playNotifySound({ prefs = state.prefs, force = false } = {}) {
+      const p = prefs || state.prefs || DEFAULT_PREFS;
+      if (!force && !p.notifySoundEnabled) return;
+      if (!force && !state.unlocked) return;
+      const vol = clampVolume(p.notifySoundVolume);
+      if (vol <= 0) return;
+      playTonePattern(p.notifySoundType || "chime", vol);
+    }
+
+    function playIncomingSound() {
+      if (!state.unlocked) return;
+      const now = Date.now();
+      if (now - lastIncomingSoundAt < 700) return;
+      lastIncomingSoundAt = now;
+      playNotifySound();
+    }
+
+    // ปลดล็อก AudioContext เมื่อผู้ใช้แตะ/พิมพ์ (นโยบาย autoplay ของเบราว์เซอร์)
+    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        if (state.unlocked) ensureAudio();
+      }, { passive: true });
+    });
 
     function loadPrefs() {
       try {
@@ -2075,6 +2301,7 @@
 
     function unlockScreen() {
       state.unlocked = true;
+      ensureAudio();
       $("cover-view").classList.add("hidden");
       document.title = "Workspace";
       if (state.user) {
@@ -2305,6 +2532,8 @@
       resetMessageState();
       state.pendingAttachment = null;
       renderPendingAttachment();
+      state.replyTo = null;
+      renderReplyBar();
       $("app-view").classList.remove("in-chat");
       if (!$("modal-room-info").classList.contains("hidden")) {
         closeAllModals();
@@ -2327,6 +2556,9 @@
       state.prevRoomActivity = {};
       resetMessageState();
       state.pendingAttachment = null;
+      state.replyTo = null;
+      state.localMsgSnap = null;
+      renderReplyBar();
       $("app-view").classList.remove("in-chat");
       renderActiveRoomView();
       updateUnreadIndicators();
@@ -2361,6 +2593,8 @@
       state.unreadCounts = {};
       state.roomsInitialized = false;
       state.prevRoomActivity = {};
+      state.localMsgSnap = null;
+      state.replyTo = null;
       refreshLocalRooms("bottom");
       if (state.unlocked) {
         $("auth-view").classList.add("hidden");
@@ -2384,6 +2618,30 @@
       state.rooms = ldb.rooms
         .filter((r) => Array.isArray(r.members) && r.members.includes(state.user.uid))
         .sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+
+      // ตรวจสอบข้อความใหม่ที่คนอื่นส่งมาในโหมด Local เพื่อเล่นเสียงแจ้งเตือน
+      const prevSnap = state.localMsgSnap;
+      const nextSnap = {};
+      let gotNewIncomingLocal = false;
+      for (const r of state.rooms) {
+        const roomMsgs = Array.isArray(ldb.messages[r.id]) ? ldb.messages[r.id] : [];
+        const lastMsg = roomMsgs[roomMsgs.length - 1] || null;
+        nextSnap[r.id] = { count: roomMsgs.length, lastId: lastMsg?.id || "" };
+        const prev = prevSnap?.[r.id];
+        if (prev && state.unlocked) {
+          let newMsgs = [];
+          if (prev.lastId) {
+            const idx = roomMsgs.findIndex((m) => m.id === prev.lastId);
+            if (idx >= 0) newMsgs = roomMsgs.slice(idx + 1);
+            else if (roomMsgs.length > prev.count) newMsgs = roomMsgs.slice(prev.count);
+          } else if (roomMsgs.length > (prev.count || 0)) {
+            newMsgs = roomMsgs.slice(prev.count || 0);
+          }
+          if (newMsgs.some((m) => m.senderId !== state.user.uid)) gotNewIncomingLocal = true;
+        }
+      }
+      state.localMsgSnap = nextSnap;
+      if (gotNewIncomingLocal) playIncomingSound();
 
       let readMapDirty = false;
       for (const r of state.rooms) {
@@ -2514,6 +2772,7 @@
 
           let readMapDirty = false;
           let gotNewLiveAlert = false;
+          let gotSoundAlert = false;
           const nextPrev = {};
           const wasInit = state.roomsInitialized;
 
@@ -2561,6 +2820,8 @@
                 } else {
                   state.unreadCounts[r.id] = (state.unreadCounts[r.id] || 0) + 1;
                   gotNewLiveAlert = true;
+                  // ห้องที่เปิดอยู่แล้วจะเล่นเสียงจาก listener ของข้อความในห้องนั้นโดยตรง
+                  if (r.id !== state.activeRoomId) gotSoundAlert = true;
                 }
               } else if (isRoomVisibleInUI(r.id) && msgMs > readMs) {
                 state.readMap[r.id] = Math.max(Date.now(), msgMs);
@@ -2605,6 +2866,9 @@
           }
           if (gotNewLiveAlert && state.unlocked) {
             showToast("มีข้อความแจ้งเตือนใหม่");
+          }
+          if (gotSoundAlert && state.unlocked) {
+            playIncomingSound();
           }
         }, (err) => {
           showToast("อ่านรายการห้องไม่ได้ — ตรวจสอบ Firestore Rules");
@@ -3092,13 +3356,14 @@
                 updatedOlder = true;
               }
             } catch {
-              // ข้ามไปก่อนหากนาฬิกาเครื่องเร็วกว่าเซิร์ฟเวอร์
+              // ข้ามไปก่อนหากนาฬิกาเครื่องเร็วกว่าเซิร์ฟเวอร์ หรือ rules ยังไม่อนุญาต update
             }
           }
           if (updatedOlder && state.activeRoomId === roomId) {
             mergeCloudMessages();
             renderMessages("preserve");
           }
+          cleanedRooms.delete(roomId);
         } catch (err) {
           cleanedRooms.delete(roomId);
           console.warn("Cleanup failed:", err);
@@ -3124,6 +3389,7 @@
           refreshLocalRooms("preserve");
         }
       }
+      cleanedRooms.delete(roomId);
     }
 
     async function loadOlderMessages() {
@@ -3180,8 +3446,10 @@
 
       state.activeRoomId = roomId;
       state.pendingAttachment = null;
+      state.replyTo = null;
       resetMessageState();
       renderPendingAttachment();
+      renderReplyBar();
       $("app-view").classList.add("in-chat");
       if (state.unlocked) markRoomAsRead(roomId, { syncCloud: true, forceSync: wasUnread });
       renderSidebarList();
@@ -3201,8 +3469,12 @@
         state.unsubMessages = onSnapshot(mq, (qs) => {
           const isInitial = !state.oldestInitialized;
           const prevLive = state.liveMessages;
+          const prevIdSet = new Set(prevLive.map((m) => m.id));
           const newLive = [];
           qs.forEach((d) => newLive.push({ id: d.id, ...d.data() }));
+          const hasNewIncoming = !isInitial && newLive.some(
+            (m) => !prevIdSet.has(m.id) && m.senderId !== state.user?.uid
+          );
 
           if (!isInitial && newLive.length >= PAGE_SIZE && prevLive.length) {
             const firstNewMs = toSortMillis(newLive[0].createdAt);
@@ -3225,6 +3497,9 @@
           state.liveMessages = newLive;
           mergeCloudMessages();
           renderMessages(isInitial ? "bottom" : "auto");
+          if (hasNewIncoming && state.unlocked) {
+            playIncomingSound();
+          }
           if (state.unlocked && isRoomVisibleInUI(roomId)) {
             const newest = newLive[newLive.length - 1];
             if (newest && newest.senderId !== state.user?.uid && !isInitial) {
@@ -3271,6 +3546,102 @@
       $("btn-group-exit").classList.toggle("hidden", !info.isGroup);
     }
 
+    function getMessageKind(m) {
+      if (!m) return "text";
+      if (m.imageData) return "image";
+      if (m.fileData) return "file";
+      if (m.mediaExpiredType === "image") return "image";
+      if (m.mediaExpiredType === "file") return "file";
+      return "text";
+    }
+
+    function snippetText(value, maxLen = 120) {
+      const s = String(value || "").replace(/\s+/g, " ").trim();
+      return s.length > maxLen ? s.slice(0, maxLen) + "…" : s;
+    }
+
+    function buildMessagePreview(m) {
+      if (!m) return "";
+      const rawText = String(m.text || "").trim();
+      if (rawText) return rawText.slice(0, 80);
+      const kind = getMessageKind(m);
+      if (kind === "image") return "[รูปภาพ]";
+      if (kind === "file") return `[ไฟล์] ${m.fileName || ""}`.slice(0, 80);
+      return "";
+    }
+
+    function buildReplyQuoteHtml(reply) {
+      if (!reply || typeof reply !== "object" || !reply.id) return "";
+      const name = escapeHtml(reply.senderName || "สมาชิก");
+      let text = "";
+      if (reply.text) text = snippetText(reply.text, 100);
+      else if (reply.type === "image") text = "🖼 รูปภาพ";
+      else if (reply.type === "file") text = `📎 ${snippetText(reply.fileName || "ไฟล์", 60)}`;
+      else text = "ข้อความ";
+      return `<button type="button" class="reply-quote" data-jump-msg="${escapeHtml(reply.id)}" title="ไปที่ข้อความต้นทาง">
+        <span class="reply-quote-name">${name}</span>
+        <span class="reply-quote-text">${escapeHtml(text)}</span>
+      </button>`;
+    }
+
+    function renderReplyBar() {
+      const r = state.replyTo && state.activeRoomId ? state.replyTo : null;
+      $("reply-bar").classList.toggle("hidden", !r);
+      if (!r) return;
+      $("reply-bar-title").textContent = `ตอบกลับ ${r.senderName || "สมาชิก"}`;
+      let snippet = "";
+      if (r.text) snippet = snippetText(r.text, 120);
+      else if (r.type === "image") snippet = "🖼 รูปภาพ";
+      else if (r.type === "file") snippet = `📎 ${r.fileName || "ไฟล์"}`;
+      $("reply-bar-text").textContent = snippet;
+    }
+
+    function clearReplyTarget() {
+      if (!state.replyTo) return;
+      state.replyTo = null;
+      renderReplyBar();
+    }
+
+    function startReplyToMessage(m) {
+      if (!m || !state.activeRoomId || !state.user) return;
+      const room = state.rooms.find((r) => r.id === state.activeRoomId);
+      const meta = room?.memberMap?.[m.senderId] || null;
+      const senderName = m.senderName || meta?.displayName ||
+        (m.senderId === state.user.uid ? state.user.displayName : "") ||
+        (m.senderEmail ? nameFromEmail(m.senderEmail) : "") || "สมาชิก";
+      state.replyTo = {
+        id: String(m.id || ""),
+        senderId: String(m.senderId || ""),
+        senderName: String(senderName).slice(0, 60),
+        type: getMessageKind(m),
+        text: String(m.text || "").slice(0, 200),
+        fileName: String(m.fileName || "").slice(0, 120)
+      };
+      renderReplyBar();
+      $("msg-input").focus();
+    }
+
+    function jumpToMessage(targetId) {
+      if (!targetId) return;
+      const box = $("messages");
+      let target = null;
+      for (const row of box.querySelectorAll("[data-msg-id]")) {
+        if (row.dataset.msgId === targetId) {
+          target = row;
+          break;
+        }
+      }
+      if (!target) {
+        showToast(state.hasMoreOlder
+          ? "ไม่พบข้อความต้นทางในหน้านี้ — กด \"โหลดข้อความเก่าเพิ่มเติม\" แล้วลองอีกครั้ง"
+          : "ไม่พบข้อความต้นทาง (อาจถูกลบไปแล้ว)");
+        return;
+      }
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.add("msg-highlight");
+      setTimeout(() => target.classList.remove("msg-highlight"), 1800);
+    }
+
     function renderMessages(scrollMode = "auto") {
       const box = $("messages");
       const prevScrollHeight = box.scrollHeight;
@@ -3313,12 +3684,17 @@
         const textHtml = m.text ? `<div>${escapeHtml(m.text)}</div>` : "";
         const senderLabel = (!mine && isGroup) ? `<div class="msg-sender">${escapeHtml(m.senderName || "สมาชิก")}</div>` : "";
         const delBtn = mine ? `<button class="msg-del" type="button" data-del-msg="${escapeHtml(m.id)}" title="ลบข้อความ">🗑</button>` : "";
+        const replyBtn = m.id
+          ? `<button class="msg-reply" type="button" data-reply-msg="${escapeHtml(m.id)}" title="ตอบกลับข้อความนี้">↩</button>`
+          : "";
+        const quoteHtml = buildReplyQuoteHtml(m.replyTo);
 
         return `
-          <div class="msg-row ${mine ? "mine" : ""}">
+          <div class="msg-row ${mine ? "mine" : ""}" data-msg-id="${escapeHtml(m.id || "")}">
             ${senderLabel}
             <div class="msg-wrap">
-              <div class="bubble">${mediaHtml}${textHtml}</div>
+              <div class="bubble">${quoteHtml}${mediaHtml}${textHtml}</div>
+              ${replyBtn}
               ${delBtn}
             </div>
             <div class="msg-time">${escapeHtml(formatTime(m.createdAt))}</div>
@@ -3346,24 +3722,85 @@
         $("lightbox").classList.remove("hidden");
         return;
       }
+      const replyBtn = e.target.closest("[data-reply-msg]");
+      if (replyBtn && state.activeRoomId) {
+        const mid = replyBtn.dataset.replyMsg;
+        const target = state.messages.find((m) => m.id === mid);
+        if (target) startReplyToMessage(target);
+        return;
+      }
+      const jumpBtn = e.target.closest("[data-jump-msg]");
+      if (jumpBtn) {
+        jumpToMessage(jumpBtn.dataset.jumpMsg);
+        return;
+      }
       const delBtn = e.target.closest("[data-del-msg]");
       if (delBtn && state.activeRoomId) {
         const msgId = delBtn.dataset.delMsg;
         if (!confirm("ต้องการลบข้อความนี้หรือไม่?")) return;
         try {
           if (isCloud) {
-            await deleteDoc(doc(db, "rooms", state.activeRoomId, "messages", msgId));
+            const roomId = state.activeRoomId;
+            await deleteDoc(doc(db, "rooms", roomId, "messages", msgId));
             state.olderMessages = state.olderMessages.filter((m) => m.id !== msgId);
             state.liveMessages = state.liveMessages.filter((m) => m.id !== msgId);
             mergeCloudMessages();
             renderMessages("preserve");
+
+            const actRoom = state.rooms.find((r) => r.id === roomId);
+            if (actRoom && actRoom.lastMessageId === msgId) {
+              try {
+                const latestSnap = await getDocs(query(
+                  collection(db, "rooms", roomId, "messages"),
+                  orderBy("createdAt", "desc"),
+                  limit(1)
+                ));
+                if (!latestSnap.empty) {
+                  const latestDoc = latestSnap.docs[0];
+                  const lm = latestDoc.data() || {};
+                  await updateDoc(doc(db, "rooms", roomId), {
+                    lastMessage: buildMessagePreview(lm),
+                    lastSenderId: lm.senderId || "",
+                    lastMessageAt: lm.createdAt || serverTimestamp(),
+                    lastMessageId: latestDoc.id
+                  });
+                } else {
+                  await updateDoc(doc(db, "rooms", roomId), {
+                    lastMessage: "",
+                    lastSenderId: "",
+                    lastMessageAt: deleteField(),
+                    lastMessageId: deleteField()
+                  });
+                }
+              } catch (previewErr) {
+                console.warn("อัปเดตตัวอย่างข้อความหลังลบไม่สำเร็จ:", previewErr);
+              }
+            }
           } else {
+            const roomId = state.activeRoomId;
             const ldb = loadLocalDB();
-            const arr = ldb.messages[state.activeRoomId] || [];
-            ldb.messages[state.activeRoomId] = arr.filter((m) => m.id !== msgId);
+            const arr = ldb.messages[roomId] || [];
+            ldb.messages[roomId] = arr.filter((m) => m.id !== msgId);
+            const lr = ldb.rooms.find((r) => r.id === roomId);
+            if (lr && lr.lastMessageId === msgId) {
+              const rest = ldb.messages[roomId];
+              const lastMsg = rest[rest.length - 1] || null;
+              if (lastMsg) {
+                lr.lastMessage = buildMessagePreview(lastMsg);
+                lr.lastSenderId = lastMsg.senderId || "";
+                lr.lastMessageAt = lastMsg.createdAt || Date.now();
+                lr.lastMessageId = lastMsg.id;
+              } else {
+                lr.lastMessage = "";
+                lr.lastSenderId = "";
+                lr.lastMessageAt = 0;
+                delete lr.lastMessageId;
+              }
+            }
             saveLocalDB(ldb);
             refreshLocalRooms("preserve");
           }
+          if (state.replyTo?.id === msgId) clearReplyTarget();
         } catch {
           showToast("ลบข้อความไม่สำเร็จ");
         }
@@ -3474,6 +3911,11 @@
       renderPendingAttachment();
     });
 
+    $("btn-cancel-reply").addEventListener("click", () => {
+      clearReplyTarget();
+      $("msg-input").focus();
+    });
+
     document.addEventListener("paste", (e) => {
       if (!state.unlocked || !state.activeRoomId) return;
       const items = e.clipboardData?.items || [];
@@ -3541,6 +3983,7 @@
       const room = state.rooms.find((r) => r.id === state.activeRoomId);
       const preview = text || (att?.type === "image" ? "[รูปภาพ]" : `[ไฟล์] ${att?.fileName || ""}`);
       const hasMedia = Boolean(att && (att.type === "image" || att.type === "file"));
+      const replySnapshot = state.replyTo ? { ...state.replyTo } : null;
 
       const payload = {
         senderId: state.user.uid,
@@ -3551,6 +3994,7 @@
         fileData: att?.type === "file" ? att.dataUrl : "",
         fileName: att?.type === "file" ? att.fileName : "",
         fileSize: att?.type === "file" ? att.fileSize : 0,
+        ...(replySnapshot ? { replyTo: replySnapshot } : {}),
         ...(hasMedia ? {
           mediaExpireAt: Date.now() + MEDIA_TTL_MS,
           mediaExpiredType: att.type
@@ -3560,7 +4004,7 @@
       $("btn-send").disabled = true;
       try {
         if (isCloud) {
-          await addDoc(collection(db, "rooms", state.activeRoomId, "messages"), {
+          const msgRef = await addDoc(collection(db, "rooms", state.activeRoomId, "messages"), {
             ...payload,
             createdAt: serverTimestamp()
           });
@@ -3568,6 +4012,7 @@
             lastMessage: preview.slice(0, 80),
             lastSenderId: state.user.uid,
             lastMessageAt: serverTimestamp(),
+            lastMessageId: msgRef.id,
             [`lastReadBy.${state.user.uid}`]: serverTimestamp(),
             updatedAt: serverTimestamp()
           }).catch(() => {});
@@ -3577,8 +4022,9 @@
         } else {
           const ldb = loadLocalDB();
           if (!ldb.messages[state.activeRoomId]) ldb.messages[state.activeRoomId] = [];
+          const msgId = genId("m");
           ldb.messages[state.activeRoomId].push({
-            id: genId("m"),
+            id: msgId,
             ...payload,
             createdAt: Date.now()
           });
@@ -3588,6 +4034,7 @@
             lr.lastMessage = preview.slice(0, 80);
             lr.lastSenderId = state.user.uid;
             lr.lastMessageAt = nowMs;
+            lr.lastMessageId = msgId;
             lr.updatedAt = nowMs;
           }
           state.readMap[state.activeRoomId] = nowMs;
@@ -3601,6 +4048,8 @@
         autoResizeInput();
         state.pendingAttachment = null;
         renderPendingAttachment();
+        state.replyTo = null;
+        renderReplyBar();
 
         if (room) maybeNotifyRecipients(room);
       } catch (err) {
@@ -4314,6 +4763,33 @@
 
     $("set-notify-provider").addEventListener("change", toggleProviderFields);
 
+    function syncSoundVolumeLabel() {
+      const v = Number($("set-sound-volume").value);
+      $("set-sound-volume-label").textContent = `${Number.isFinite(v) ? Math.round(v) : 0}%`;
+    }
+
+    function readSoundDraft() {
+      return {
+        notifySoundEnabled: true,
+        notifySoundType: $("set-sound-type").value,
+        notifySoundVolume: clampVolume(Number($("set-sound-volume").value) / 100)
+      };
+    }
+
+    $("set-sound-volume").addEventListener("input", syncSoundVolumeLabel);
+    $("set-sound-volume").addEventListener("change", () => {
+      ensureAudio();
+      playNotifySound({ prefs: readSoundDraft(), force: true });
+    });
+    $("set-sound-type").addEventListener("change", () => {
+      ensureAudio();
+      playNotifySound({ prefs: readSoundDraft(), force: true });
+    });
+    $("btn-test-sound").addEventListener("click", () => {
+      ensureAudio();
+      playNotifySound({ prefs: readSoundDraft(), force: true });
+    });
+
     $("btn-rand-friend-code").addEventListener("click", () => {
       $("set-friend-code").value = formatFriendCode(generateFriendCode());
     });
@@ -4328,6 +4804,10 @@
       $("password-status").textContent = "";
       $("password-status").classList.remove("ok");
       $("set-cover-mode").value = p.coverMode;
+      $("set-sound-enabled").checked = p.notifySoundEnabled !== false;
+      $("set-sound-type").value = ["chime", "pop", "bell", "ping"].includes(p.notifySoundType) ? p.notifySoundType : "chime";
+      $("set-sound-volume").value = Math.round(clampVolume(p.notifySoundVolume) * 100);
+      syncSoundVolumeLabel();
       $("set-notify-enabled").checked = Boolean(p.notifyEnabled);
       $("set-notify-provider").value = p.notifyProvider;
       $("set-gas-url").value = p.gasUrl;
@@ -4447,6 +4927,9 @@
     function readSettingsForm() {
       return {
         coverMode: $("set-cover-mode").value,
+        notifySoundEnabled: $("set-sound-enabled").checked,
+        notifySoundType: $("set-sound-type").value,
+        notifySoundVolume: clampVolume(Number($("set-sound-volume").value) / 100),
         notifyEnabled: $("set-notify-enabled").checked,
         notifyProvider: $("set-notify-provider").value,
         gasUrl: $("set-gas-url").value.trim(),
