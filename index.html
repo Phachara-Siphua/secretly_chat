@@ -1063,6 +1063,55 @@
       white-space: nowrap;
     }
 
+    /* Typing Indicator */
+    #typing-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      animation: typingFadeIn 0.18s ease-out;
+    }
+
+    #typing-bar #typing-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 21px;
+      height: 12px;
+    }
+
+    .typing-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      animation: typingBounce 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    @keyframes typingFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Reply Preview Bar */
     #reply-bar {
       display: flex;
@@ -1595,6 +1644,11 @@
         <button id="btn-cancel-pending" class="icon-btn danger" type="button" title="ยกเลิกไฟล์">✕</button>
       </div>
 
+      <div id="typing-bar" class="hidden" aria-live="polite">
+        <span class="typing-dots"><span></span><span></span><span></span></span>
+        <span id="typing-text"></span>
+      </div>
+
       <div id="reply-bar" class="hidden">
         <div id="reply-bar-body">
           <div id="reply-bar-title">ตอบกลับ</div>
@@ -1921,11 +1975,15 @@
     const PREFS_KEY = "sc_prefs_v1";
     const LOCAL_DB_KEY = "sc_local_db_v1";
     const LOCAL_SESSION_KEY = "sc_local_sess_v1";
+    const LOCAL_TYPING_KEY = "sc_local_typing_v1";
     const READ_STATE_KEY = "sc_read_state_v1";
     const MAX_IMAGE_DATA_BYTES = 650 * 1024;
     const MAX_FILE_RAW_BYTES = 450 * 1024;
     const PAGE_SIZE = 50;
     const MEDIA_TTL_MS = 30 * 24 * 60 * 60 * 1000; // ลบรูป/ไฟล์อัตโนมัติเมื่อครบ 30 วัน
+    const TYPING_IDLE_MS = 2200;
+    const TYPING_THROTTLE_MS = 1000;
+    const TYPING_TTL_MS = 4500;
     const FRIEND_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     const isCloud = Boolean(
@@ -1968,6 +2026,11 @@
       localMsgSnap: null,
       activeReadSig: "",
       mentionState: { open: false, items: [], index: 0, start: 0, end: 0, query: "" },
+      typingActive: false,
+      typingRoomId: null,
+      typingSentAt: 0,
+      typingIdleTimer: null,
+      typingExpireTimer: null,
       lastNotified: {},
       friendSearchResults: [],
       inviteSearchResults: [],
@@ -2418,6 +2481,7 @@
     }
 
     function lockToCover() {
+      stopTypingSignal(true);
       state.unlocked = false;
       closeAllModals();
       $("lightbox").classList.add("hidden");
@@ -2491,7 +2555,11 @@
     $("auth-back-cover").addEventListener("click", lockToCover);
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && state.user && state.activeRoomId && isRoomVisibleInUI(state.activeRoomId)) {
+      if (document.hidden) {
+        stopTypingSignal(true);
+        return;
+      }
+      if (state.user && state.activeRoomId && isRoomVisibleInUI(state.activeRoomId)) {
         markRoomAsRead(state.activeRoomId);
         renderSidebarList();
       }
@@ -2652,6 +2720,7 @@
     }
 
     function exitActiveRoom(toastMsg = "") {
+      stopTypingSignal(true);
       if (state.unsubMessages) {
         state.unsubMessages();
         state.unsubMessages = null;
@@ -2663,6 +2732,7 @@
       state.replyTo = null;
       renderReplyBar();
       closeMentionPopup();
+      renderTypingIndicator();
       $("app-view").classList.remove("in-chat");
       if (!$("modal-room-info").classList.contains("hidden")) {
         closeAllModals();
@@ -2674,6 +2744,7 @@
     }
 
     function resetSessionUI() {
+      stopTypingSignal(true);
       clearSubscriptions();
       cleanedRooms.clear();
       state.user = null;
@@ -2689,6 +2760,7 @@
       state.localMsgSnap = null;
       renderReplyBar();
       closeMentionPopup();
+      renderTypingIndicator();
       $("app-view").classList.remove("in-chat");
       renderActiveRoomView();
       updateUnreadIndicators();
@@ -2810,6 +2882,7 @@
 
       renderSidebarHeader();
       renderSidebarList();
+      renderTypingIndicator();
       if (state.activeRoomId) {
         renderRoomHeader();
         if (!$("modal-room-info").classList.contains("hidden")) {
@@ -2999,6 +3072,7 @@
           }
 
           renderSidebarList();
+          renderTypingIndicator();
           if (state.activeRoomId) {
             renderRoomHeader();
             if (!$("modal-room-info").classList.contains("hidden")) {
@@ -3030,6 +3104,7 @@
       }
       window.addEventListener("storage", (e) => {
         if (e.key === LOCAL_DB_KEY && state.user) refreshLocalRooms("auto");
+        else if (e.key === LOCAL_TYPING_KEY && state.user) renderTypingIndicator();
       });
     }
 
@@ -3589,6 +3664,7 @@
     function openRoom(roomId) {
       const targetRoom = state.rooms.find((r) => r.id === roomId);
       const wasUnread = Boolean(targetRoom && isRoomUnread(targetRoom));
+      stopTypingSignal(true);
 
       state.activeRoomId = roomId;
       state.pendingAttachment = null;
@@ -3597,6 +3673,7 @@
       resetMessageState();
       renderPendingAttachment();
       renderReplyBar();
+      renderTypingIndicator();
       $("app-view").classList.add("in-chat");
       if (state.unlocked) markRoomAsRead(roomId, { syncCloud: true, forceSync: wasUnread });
       renderSidebarList();
@@ -3951,6 +4028,152 @@
       };
       renderReplyBar();
       $("msg-input").focus();
+    }
+
+    /* ---------- Typing indicator (กำลังพิมพ์) ---------- */
+    function loadLocalTypingStore() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_TYPING_KEY) || "{}");
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeLocalTypingEntry(roomId, uid, entry) {
+      const all = loadLocalTypingStore();
+      const now = Date.now();
+      for (const rid of Object.keys(all)) {
+        const map = all[rid];
+        if (!map || typeof map !== "object") {
+          delete all[rid];
+          continue;
+        }
+        for (const k of Object.keys(map)) {
+          const at = toMillis(map[k]?.at);
+          if (!at || now - at > 5 * 60 * 1000) delete map[k];
+        }
+        if (!Object.keys(map).length) delete all[rid];
+      }
+      const roomMap = all[roomId] && typeof all[roomId] === "object" ? all[roomId] : {};
+      if (entry) roomMap[uid] = entry;
+      else delete roomMap[uid];
+      if (Object.keys(roomMap).length) all[roomId] = roomMap;
+      else delete all[roomId];
+      try {
+        localStorage.setItem(LOCAL_TYPING_KEY, JSON.stringify(all));
+      } catch {}
+    }
+
+    function getRoomTypingMap(room) {
+      if (!room) return {};
+      if (isCloud) {
+        return room.typing && typeof room.typing === "object" ? room.typing : {};
+      }
+      const map = loadLocalTypingStore()[room.id];
+      return map && typeof map === "object" ? map : {};
+    }
+
+    function getActiveTypists(room) {
+      const src = getRoomTypingMap(room);
+      const now = Date.now();
+      const out = [];
+      for (const [uid, info] of Object.entries(src)) {
+        if (!uid || uid === state.user?.uid) continue;
+        const atMs = toMillis(info?.at);
+        if (!atMs) continue;
+        const age = now - atMs;
+        if (age > TYPING_TTL_MS || age < -60000) continue;
+        const meta = room.memberMap?.[uid] || {};
+        const name = String(
+          info?.name || meta.displayName || (meta.email ? nameFromEmail(meta.email) : "") || ""
+        ).trim() || "สมาชิก";
+        const remaining = Math.max(0, Math.min(TYPING_TTL_MS - age, TYPING_TTL_MS));
+        out.push({ uid, name, remaining });
+      }
+      return out.sort((a, b) => a.remaining - b.remaining);
+    }
+
+    function renderTypingIndicator() {
+      if (state.typingExpireTimer) {
+        clearTimeout(state.typingExpireTimer);
+        state.typingExpireTimer = null;
+      }
+      const bar = $("typing-bar");
+      const txt = $("typing-text");
+      if (!bar || !txt) return;
+      const room = state.activeRoomId ? state.rooms.find((r) => r.id === state.activeRoomId) : null;
+      const typists = room ? getActiveTypists(room) : [];
+      if (!room || !typists.length) {
+        bar.classList.add("hidden");
+        txt.textContent = "";
+        return;
+      }
+      const names = typists.map((t) => t.name);
+      let text;
+      if (names.length === 1) text = `${names[0]} กำลังพิมพ์`;
+      else if (names.length === 2) text = `${names[0]} และ ${names[1]} กำลังพิมพ์`;
+      else text = `${names[0]}, ${names[1]} และอีก ${names.length - 2} คนกำลังพิมพ์`;
+      txt.textContent = text;
+      bar.classList.remove("hidden");
+      const nextMs = Math.max(50, Math.min(...typists.map((t) => t.remaining)) + 80);
+      state.typingExpireTimer = setTimeout(() => {
+        state.typingExpireTimer = null;
+        renderTypingIndicator();
+      }, nextMs);
+    }
+
+    function writeTypingSignal(roomId, isTyping) {
+      if (!roomId || !state.user?.uid) return;
+      const uid = state.user.uid;
+      const name = state.user.displayName || "สมาชิก";
+      if (isCloud) {
+        const payload = isTyping
+          ? { [`typing.${uid}.name`]: name, [`typing.${uid}.at`]: serverTimestamp() }
+          : { [`typing.${uid}`]: deleteField() };
+        updateDoc(doc(db, "rooms", roomId), payload).catch(() => {});
+      } else {
+        writeLocalTypingEntry(roomId, uid, isTyping ? { name, at: Date.now() } : null);
+      }
+    }
+
+    function stopTypingSignal(broadcast = false) {
+      if (state.typingIdleTimer) {
+        clearTimeout(state.typingIdleTimer);
+        state.typingIdleTimer = null;
+      }
+      const roomId = state.typingRoomId;
+      const wasActive = state.typingActive;
+      state.typingActive = false;
+      state.typingRoomId = null;
+      state.typingSentAt = 0;
+      if (broadcast && wasActive && roomId && state.user) {
+        writeTypingSignal(roomId, false);
+      }
+    }
+
+    function handleTypingInput() {
+      if (!state.activeRoomId || !state.user || !state.unlocked) {
+        stopTypingSignal(true);
+        return;
+      }
+      const input = $("msg-input");
+      if (!input || !input.value.trim()) {
+        stopTypingSignal(true);
+        return;
+      }
+      const now = Date.now();
+      if (!state.typingActive || state.typingRoomId !== state.activeRoomId) {
+        state.typingActive = true;
+        state.typingRoomId = state.activeRoomId;
+        state.typingSentAt = 0;
+      }
+      if (state.typingIdleTimer) clearTimeout(state.typingIdleTimer);
+      state.typingIdleTimer = setTimeout(() => stopTypingSignal(true), TYPING_IDLE_MS);
+      if (now - state.typingSentAt >= TYPING_THROTTLE_MS) {
+        state.typingSentAt = now;
+        writeTypingSignal(state.typingRoomId, true);
+      }
     }
 
     function jumpToMessage(targetId) {
@@ -4403,6 +4626,11 @@
     $("msg-input").addEventListener("input", () => {
       autoResizeInput();
       updateMentionPopup();
+      handleTypingInput();
+    });
+
+    $("msg-input").addEventListener("blur", () => {
+      stopTypingSignal(true);
     });
 
     $("msg-input").addEventListener("keydown", (e) => {
@@ -4459,6 +4687,7 @@
       const text = $("msg-input").value.trim();
       const att = state.pendingAttachment;
       if (!text && !att) return;
+      stopTypingSignal(true);
 
       const room = state.rooms.find((r) => r.id === state.activeRoomId);
       const preview = text || (att?.type === "image" ? "[รูปภาพ]" : `[ไฟล์] ${att?.fileName || ""}`);
