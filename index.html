@@ -1981,9 +1981,9 @@
     const MAX_FILE_RAW_BYTES = 450 * 1024;
     const PAGE_SIZE = 50;
     const MEDIA_TTL_MS = 30 * 24 * 60 * 60 * 1000; // ลบรูป/ไฟล์อัตโนมัติเมื่อครบ 30 วัน
-    const TYPING_IDLE_MS = 2200;
+    const TYPING_IDLE_MS = 4000;
     const TYPING_THROTTLE_MS = 1000;
-    const TYPING_TTL_MS = 4500;
+    const TYPING_TTL_MS = 7000;
     const FRIEND_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     const isCloud = Boolean(
@@ -2031,6 +2031,7 @@
       typingSentAt: 0,
       typingIdleTimer: null,
       typingExpireTimer: null,
+      typingSeen: {},
       lastNotified: {},
       friendSearchResults: [],
       inviteSearchResults: [],
@@ -2551,18 +2552,20 @@
       }
     });
 
+    window.addEventListener("pagehide", () => {
+      stopTypingSignal(true);
+    });
+
     $("btn-lock").addEventListener("click", lockToCover);
     $("auth-back-cover").addEventListener("click", lockToCover);
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        stopTypingSignal(true);
-        return;
-      }
+      if (document.hidden) return;
       if (state.user && state.activeRoomId && isRoomVisibleInUI(state.activeRoomId)) {
         markRoomAsRead(state.activeRoomId);
         renderSidebarList();
       }
+      renderTypingIndicator();
     });
 
     /* ==============================================================
@@ -3665,6 +3668,7 @@
       const targetRoom = state.rooms.find((r) => r.id === roomId);
       const wasUnread = Boolean(targetRoom && isRoomUnread(targetRoom));
       stopTypingSignal(true);
+      state.typingSeen = {};
 
       state.activeRoomId = roomId;
       state.pendingAttachment = null;
@@ -4077,20 +4081,31 @@
     function getActiveTypists(room) {
       const src = getRoomTypingMap(room);
       const now = Date.now();
+      const prevSeen = state.typingSeen && typeof state.typingSeen === "object" ? state.typingSeen : {};
+      const nextSeen = {};
       const out = [];
       for (const [uid, info] of Object.entries(src)) {
         if (!uid || uid === state.user?.uid) continue;
         const atMs = toMillis(info?.at);
-        if (!atMs) continue;
-        const age = now - atMs;
-        if (age > TYPING_TTL_MS || age < -60000) continue;
+        const atKey = atMs ? String(atMs) : String(info?.at || "");
+        if (!atKey) continue;
+        // ใช้เวลาที่เครื่องเรารับข้อมูลเป็นตัวนับ TTL เพื่อไม่ให้ได้รับผลกระทบจากนาฬิกาเครื่องอื่นคลาดเคลื่อน
+        const key = `${room.id}|${uid}|${atKey}`;
+        const firstSeen = prevSeen[key] || now;
+        nextSeen[key] = firstSeen;
+        const receiptAge = now - firstSeen;
+        if (receiptAge > TYPING_TTL_MS) continue;
+        const dataAge = atMs ? now - atMs : receiptAge;
+        // ข้อมูลค้างเก่ามาก (เช่น แท็บผู้พิมพ์ถูกปิดกลางคัน) ไม่ต้องแสดง
+        if (dataAge > 60 * 60 * 1000) continue;
         const meta = room.memberMap?.[uid] || {};
         const name = String(
           info?.name || meta.displayName || (meta.email ? nameFromEmail(meta.email) : "") || ""
         ).trim() || "สมาชิก";
-        const remaining = Math.max(0, Math.min(TYPING_TTL_MS - age, TYPING_TTL_MS));
+        const remaining = Math.max(0, TYPING_TTL_MS - receiptAge);
         out.push({ uid, name, remaining });
       }
+      state.typingSeen = nextSeen;
       return out.sort((a, b) => a.remaining - b.remaining);
     }
 
@@ -4627,10 +4642,6 @@
       autoResizeInput();
       updateMentionPopup();
       handleTypingInput();
-    });
-
-    $("msg-input").addEventListener("blur", () => {
-      stopTypingSignal(true);
     });
 
     $("msg-input").addEventListener("keydown", (e) => {
